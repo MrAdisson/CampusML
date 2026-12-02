@@ -1,4 +1,4 @@
-import {deeperTheory} from './theory.mjs';
+import {deeperTheory,prerequisites} from './theory.mjs';
 import {calculusLessons,calculusReadings} from './calculus.mjs';
 import {mathLessons} from './math-path.mjs';
 import {mathLabs} from './math-labs.mjs';
@@ -11,10 +11,10 @@ import {regressionStudio,neuralStudio} from './model-studios.mjs';
 import {bindWidget,courses} from './lessons.mjs';
 
 export const rooms={
- math:{name:'MathClassroom',theme:'gradient',question:'Comment lire et manipuler les formules du machine learning ?',icon:'layers'},
- ml:{name:'MLClassroom',theme:'policy',question:'Comment apprendre à partir de mesures et généraliser à de nouveaux exemples ?',icon:'target'},
- neural:{name:'NeuralClassroom',theme:'network',question:'Qu’apprend chaque couche quand on entraîne un réseau de neurones ?',icon:'chip'},
- rl:{name:'RLClassroom',theme:'loop',question:'Comment un agent apprend-il à agir grâce aux conséquences de ses décisions ?',icon:'flask'}
+ math:{name:'MathClassroom',role:'Outils mathématiques',theme:'gradient',question:'Comment lire et manipuler les formules du machine learning ?',icon:'layers'},
+ ml:{name:'MLClassroom',role:'Fondations du ML',theme:'policy',question:'Comment apprendre à partir de mesures et généraliser à de nouveaux exemples ?',icon:'target'},
+ neural:{name:'NeuralClassroom',role:'Réseaux et deep learning',theme:'network',question:'Qu’apprend chaque couche quand on entraîne un réseau de neurones ?',icon:'chip'},
+ rl:{name:'RLClassroom',role:'Apprendre par interaction',theme:'loop',question:'Comment un agent apprend-il à agir grâce aux conséquences de ses décisions ?',icon:'flask'}
 };
 const workshops={
  ml:{
@@ -31,7 +31,7 @@ export const laboratories={math:mathLabs,ml:mlLabs,neural:neuralLabs};
 export const chapters={
  math:[
   ['Maths pures · Fonctions et opérations',['fonction','puissance','racine','exponentielle','logarithme']],
-  ['Maths pures · Du changement à la dérivée',['secante','tangente','usuelles','linearite','produitDerive','quotient','composition','calculPartiel','derivee','gradient','chaine','pas','bilanDerive']],
+  ['Maths pures · Du changement à la dérivée',['secante','tangente','usuelles','linearite','produitDerive','quotient','composition','derivee','calculPartiel','gradient','chaine','pas','bilanDerive']],
   ['Maths pures · Algèbre linéaire',['produit','matrice','norme']],
   ['Maths pures · Probabilités',['esperance','variance','ecart-type']],
   ['Applications au machine learning',['perte','combinaison','activation','somme','bonus','bornes']]
@@ -47,7 +47,8 @@ const introArt={
 export function campusHome(main){
  main.innerHTML=`<div class="page-head"><h1>Campus ML</h1><p>Un campus pour comprendre les mathématiques, entraîner des modèles et expérimenter avec leurs décisions.</p></div>
  <section class="hero campus-hero"><div class="hero-text"><div class="hero-label">${icon('layers',16)} MATHCLASSROOM</div><h2>Voir le gradient</h2><p>Fige un paramètre, coupe la surface de perte et observe la pente qui guide l’apprentissage.</p><div class="hero-actions"><a class="hero-cta" href="#math/derivee">${icon('play',16)} Manipuler la surface</a></div></div><div class="hero-visual">${surfaceSVG({w:-.45,b:.8})}</div></section>
- <div class="section-head"><h2>Les classrooms</h2></div><div class="campus-cards">${Object.entries(rooms).map(([id,r])=>`<a class="course-card" href="#${roomPath(id)}"><div class="cover ${r.theme} campus-art">${introArt[id]()}</div><div class="card-copy"><h3>${r.name}</h3><p>${r.question}</p></div></a>`).join('')}</div>`;
+ <section class="panel orientation-entry"><div><h2>ML, deep learning, RL… comment tout se relie ?</h2><p>Une introduction pour situer les sujets et choisir ton premier parcours.</p></div><a class="primary" href="#reperes">Commencer ici</a></section>
+ <div class="section-head"><h2>Les classrooms</h2></div><div class="campus-cards">${Object.entries(rooms).map(([id,r])=>`<a class="course-card" href="#${roomPath(id)}"><div class="cover ${r.theme} campus-art">${introArt[id]()}</div><div class="card-copy"><span class="tag ${r.theme}">${r.role}</span><h3>${r.name}</h3><p>${r.question}</p></div></a>`).join('')}</div>`;
 }
 const chapterDescriptions={
  math:['Lire les fonctions usuelles et comprendre ce que leurs opérations changent.','Construire la dérivée, puis suivre une direction qui réduit la perte.','Combiner des mesures et transformer leurs coordonnées.','Relier les probabilités à la moyenne et à la dispersion.','Retrouver ces outils dans les objectifs et les mises à jour des modèles.'],
@@ -110,11 +111,12 @@ export function renderUnit(main,id,key,{origin,context,finished,onComplete}){
  const unit=units[id][key],room=rooms[id];
  const reading=unit.reading||(id==='math'?calculusReadings[key]:null);
  const theory=deeperTheory[id]?.[key]||'';
+ const prerequisiteLinks=(prerequisites[id]?.[key]||[]).map(slug=>'<a href="#math/'+slug+'?depuis='+encodeURIComponent(id+'/'+key)+'">'+units.math[slug].title+'</a>').join(' · ');
  const chapterIndex=chapters[id].findIndex(([,keys])=>keys.includes(key));
  const [chapterTitle,chapterKeys]=chapters[id][chapterIndex];
  const originLink=origin?`<a class="soft back return-to-lesson" href="#${origin.path}">Reprendre « ${origin.title} »</a>`:'';
  main.innerHTML=`${originLink}<a class="text-link back" href="#${id}/cours/${chapterIndex}">${chapterTitle.replace('Maths pures · ','')}</a><div class="lesson-layout"><article class="lesson"><div class="eyebrow">${room.name}</div>
- <h1>${unit.title}</h1>${reading?reading:`<p class="lead">${unit.intro}</p>${theory}${unit.topic?mathAside(unit.topic,unit.formula):`<div class="formula">${unit.formula}</div>`}
+ <h1>${unit.title}</h1>${prerequisiteLinks?'<p class="prerequisite-links">Notions à retrouver au besoin · '+prerequisiteLinks+'</p>':''}${reading?reading:`<p class="lead">${unit.intro}</p>${theory}${unit.topic?mathAside(unit.topic,unit.formula):`<div class="formula">${unit.formula}</div>`}
  ${theory?'':`<h2>D’où vient le calcul ?</h2><p>${unit.why}</p>`}
  ${unit.steps?`<div class="lesson-example"><div class="eyebrow">Exemple</div><h2>${unit.exampleTitle}</h2><ol class="worked-example">${unit.steps.map(step=>`<li>${step}</li>`).join('')}</ol></div>`:''}`}
  <div class="experiment"><h2>${icon('flask')} À toi d’expérimenter</h2><p>${unit.task}</p><div id="widget"></div></div>

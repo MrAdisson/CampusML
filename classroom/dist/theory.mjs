@@ -230,3 +230,8 @@ deeperTheory.neural={
  'La sortie sigmoïde transforme le logit z en p=1/(1+exp(−z)). Pour une cible binaire y, l’entropie croisée vaut −y ln(p)−(1−y)ln(1−p). Une dérivation par la chaîne simplifie le gradient selon z en p−y.',
  'À p=0,9 pour une cible 1, ce gradient vaut −0,1. À p=0,1, il vaut −0,9. La mauvaise prédiction reçoit un signal plus fort. Le taux de bonnes classes affiché ne mesure cependant que les exemples de cette expérience. Une mesure sur de nouveaux points reste nécessaire pour juger la généralisation.')
 };
+export const prerequisites={
+ math:{tangente:['secante'],usuelles:['tangente'],linearite:['usuelles'],produitDerive:['linearite'],quotient:['produitDerive'],composition:['linearite'],derivee:['composition'],calculPartiel:['derivee'],gradient:['calculPartiel','produit'],chaine:['composition','activation'],pas:['gradient'],bilanDerive:['quotient','composition','calculPartiel'],racine:['puissance'],logarithme:['exponentielle'],matrice:['produit'],norme:['racine','produit'],variance:['esperance'],'ecart-type':['variance','racine'],activation:['exponentielle','tangente'],bonus:['logarithme','racine','esperance']},
+ ml:{ajuster:['perte'],generaliser:['perte'],standardiser:['ecart-type','norme'],reference:['perte','linearite'],regulariser:['gradient'],seuil:['bornes','esperance'],precision:['esperance'],validation:['esperance']},
+ neural:{neurone:['produit','activation'],'couche-affine':['matrice'],softmax:['exponentielle','logarithme'],retropropagation:['calculPartiel','chaine'],initialisation:['activation','gradient'],'mini-lots':['combinaison','linearite'],separer:['activation','logarithme','chaine']}
+};

@@ -62,11 +62,11 @@ function scaleDemo(root){
   field.oninput=draw;checkbox.onchange=draw;draw();
 }
 function baselineDemo(root){
-  sliderExample(root,{label:'Durée observée de la troisième réparation (h)',min:3,max:12,step:1,start:8,draw:v=>{
-    const y=[3,4,v],base=[4,4,4],model=[4,5,7];
-    return table(['Réparation','Durée réelle','Référence','Modèle'],y.map((truth,i)=>[i+1,truth+' h',base[i]+' h',model[i]+' h']))+
-    `<p class="live-calculation" aria-live="polite">Erreur moyenne de la référence · ${fmt(mae(y,base))} h. Erreur moyenne du modèle · ${fmt(mae(y,model))} h.</p>`;
-  }});
+ sliderExample(root,{label:'Prédiction constante c (min)',min:0,max:10,step:.1,start:5,draw:c=>{
+  const y=[2,4,9],prediction=y.map(()=>c),mse=mean(y.map(v=>(v-c)**2));
+  return table(['Observation','Mesure','Prévision'],y.map((v,i)=>[i+1,v,fmt(c)]))+
+   '<p class="live-calculation" aria-live="polite">Erreur absolue moyenne : '+fmt(mae(y,prediction))+' min. Erreur quadratique moyenne : '+fmt(mse)+' min². La moyenne des mesures vaut 5 et la médiane 4.</p>';
+ }});
 }
 function ridgeDemo(root){
   sliderExample(root,{label:'Force de la pénalisation λ',min:0,max:10,step:.25,start:1,draw:lambda=>{

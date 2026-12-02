@@ -146,7 +146,14 @@ const readings={
  +h('Exemple complet avec le logarithme',
  'Pour F(x) = ln(2x+1), l’extérieur a une dérivée 1/u et l’intérieur a une dérivée 2. On obtient 2/(2x+1). Le domaine impose 2x+1 > 0, donc x > −½.',
  'La même méthode donne exp(−x²) × (−2x) pour la dérivée de exp(−x²). Le signe moins vient de l’intérieur. On peut composer autant d’étapes que nécessaire en gardant la valeur et la pente locale de chacune.'),
- calculPartiel:calculusReadings.derivee,
+ calculPartiel:
+ h('Faire le calcul après avoir choisi la variable',
+ 'La leçon précédente introduisait les coupes d’une surface. On va maintenant pratiquer leurs dérivées. Pour L(w,b)=½(2w+b−4)², entoure d’abord la variable demandée. Tous les autres paramètres sont gardés fixes.',
+ 'Selon w, l’intérieur 2w+b−4 a une dérivée de 2. Selon b, sa dérivée vaut 1. Le demi-carré apporte le même facteur d’erreur dans les deux cas. Il faut calculer la dépendance avant de remplacer les paramètres par des nombres.')
+ +eq('∂L/∂w = 2(2w+b−4)     ·     ∂L/∂b = 2w+b−4')
+ +h('Contrôler chaque coupe séparément',
+ 'Au point w=1 et b=0, l’erreur vaut −2. Les deux sensibilités valent donc −4 et −2. Pour contrôler le premier calcul, laisse b à zéro et perturbe seulement w. Pour le second, laisse w à un et perturbe seulement b.',
+ 'Si une contrainte supplémentaire impose b=w², un déplacement de w change aussi b. La fonction L(w,w²) demande une dérivée totale qui additionne les contributions des deux chemins. Les dérivées partielles correspondent au calcul où une seule coordonnée varie.'),
  bilanDerive:
  h('Une méthode pour aborder une expression nouvelle',
  'Commence par préciser la variable et le domaine. Repère ensuite l’opération extérieure. Une somme appelle la linéarité, un produit appelle la règle du produit, un quotient appelle sa règle, une fonction appliquée à une expression appelle la chaîne.',

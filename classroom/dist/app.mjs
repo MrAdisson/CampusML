@@ -1,3 +1,4 @@
+import {renderOrientation} from './orientation.mjs';
 import {linkConcepts} from './knowledge.mjs';
 import {campusHome,roomIndex,roomHome,roomNavigation,roomNotebooks,roomLabs,renderUnit,units,rooms,mathAside} from './campus.mjs';
 import {topicFor} from './math-studio.mjs';
@@ -165,7 +166,8 @@ function route(){
    connectFormula(identifyLesson(pathPart));
   }else if(!id)roomHome(main,path,id=>campusDone.has(id));
   else roomIndex(main,path,id=>campusDone.has(id),part);
- }else if(path==='parcours')catalog();
+ }else if(path==='reperes'){room=active='campus';renderOrientation(main);}
+ else if(path==='parcours')catalog();
  else if(path==='lecon'&&course&&identifyLesson(pathPart)){active='parcours';lesson(course,Number(part));connectFormula(identifyLesson(pathPart));}
  else if(path==='laboratoire'){
   const name=['bandits','livraison','planification'].includes(id)?id:'paddle';
