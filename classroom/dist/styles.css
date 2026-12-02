@@ -66,3 +66,8 @@
 .lang-sequence code{overflow-wrap:anywhere;max-width:100%}
 
 .data-table{max-width:100%;overflow-x:auto;margin:12px 0}.data-input{margin:12px 0;color:var(--muted)}
+
+.study-start{margin:0 0 22px}.study-start h2,.study-guide h2:first-child{margin-top:0}
+.study-start p,.study-guide p{max-width:76ch}.study-start .primary,.study-guide .primary{display:inline-flex}
+.study-guide{max-width:900px}.study-paths li{padding-left:.3em;margin:.7em 0}
+.study-paths p{margin:.15em 0}.opening-question{font-weight:600;color:#2e624b}

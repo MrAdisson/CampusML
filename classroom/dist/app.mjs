@@ -1,6 +1,7 @@
+import {chapterGuides} from './introductions.mjs';
 import {renderOrientation} from './orientation.mjs';
 import {linkConcepts} from './knowledge.mjs';
-import {campusHome,roomIndex,roomHome,roomNavigation,roomNotebooks,roomLabs,renderUnit,units,rooms,mathAside} from './campus.mjs';
+import {roomStart,renderIntroduction,introductionLink,rlChapter,campusHome,roomIndex,roomHome,roomNavigation,roomNotebooks,roomLabs,renderUnit,units,rooms,mathAside} from './campus.mjs';
 import {topicFor} from './math-studio.mjs';
 import {icon,court,cover} from './graphics.mjs';
 import {courses,bindWidget} from './lessons.mjs';
@@ -42,8 +43,7 @@ document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();};
 const menu=document.querySelector('#menu');menu.innerHTML=icon('menu');menu.onclick=()=>{const open=document.body.classList.toggle('menu-open');menu.setAttribute('aria-expanded',String(open));};
 function card(c){
  const count=c.lessons.filter((_,i)=>done.includes(c.id+'/'+i)).length;
- const next=c.lessons.findIndex((_,i)=>!done.includes(c.id+'/'+i));
- return '<a class="course-card" href="#lecon/'+c.id+'/'+Math.max(0,next)+'">'+cover(c.id)+'<div class="card-copy"><span class="tag '+c.id+'">'+c.tag+'</span><h3>'+c.title+'</h3><p>'+c.summary+'</p><div class="card-meta"><span>'+icon('book',15)+c.lessons.length+' leçons</span><i></i><span>'+icon('clock',15)+c.time+' min</span>'+(count===c.lessons.length?icon('check',16):'')+'</div></div></a>';
+ return '<a class="course-card" href="#parcours/'+c.id+'">'+cover(c.id)+'<div class="card-copy"><span class="tag '+c.id+'">'+c.tag+'</span><h3>'+c.title+'</h3><p>'+c.summary+'</p><div class="card-meta"><span>'+icon('book',15)+c.lessons.length+' leçons</span><i></i><span>'+icon('clock',15)+c.time+' min</span>'+(count===c.lessons.length?icon('check',16):'')+'</div></div></a>';
 }
 const notebooks=[
  {id:'gradient',title:'Un gradient à la main',summary:'Comparer une dérivée analytique à une pente mesurée en Python.',file:'gradient.ipynb',tag:'Machine learning',code:'def perte(w):\n    return (2 * w - 4) ** 2 / 2\n\nw, h = 0.5, 1e-5\npente = (perte(w + h) - perte(w - h)) / (2 * h)\nprint(pente, (2 * w - 4) * 2)'},
@@ -52,28 +52,28 @@ const notebooks=[
 const head=(title,desc)=>'<div class="page-head"><h1>'+title+'</h1><p>'+desc+'</p></div>';
 function noteRow(n){return '<a class="note-row" href="#notebook/'+n.id+'"><span class="note-icon">'+icon('note',21)+'</span><span><strong>'+n.title+'</strong><small>'+n.summary+'</small></span><span class="filetype">.ipynb</span></a>';}
 function home(){
- main.innerHTML=head('RLClassroom','Ton espace pour comprendre et expérimenter l’apprentissage par renforcement.')+
+ main.innerHTML=head('RLClassroom','Ton espace pour comprendre et expérimenter l’apprentissage par renforcement.')+roomStart('rl')+
  '<section class="hero"><div class="hero-text"><div class="hero-label">'+icon('flask',15)+' LABORATOIRE INTERACTIF</div><h2>Paddle RL</h2><p>Entraîne un agent à rattraper une balle et observe son réseau de neurones évoluer.</p><div class="hero-actions"><a class="hero-cta" href="#laboratoire">'+icon('play',16)+'Ouvrir le laboratoire</a><a class="hero-code" href="#laboratoire/code">'+icon('code',16)+'Sous le capot</a></div></div><div class="hero-visual">'+court()+'</div></section>'+
  '<section><div class="section-head"><div class="section-title"><span class="section-icon">'+icon('book',20)+'</span><h2>Parcours d’apprentissage</h2></div><a class="text-link" href="#parcours">Voir les parcours</a></div><div class="cards">'+courses.slice(0,3).map(card).join('')+'</div></section>'+
  '<section><div class="section-head"><div class="section-title"><span class="section-icon">'+icon('note',20)+'</span><h2>Notebooks pratiques</h2></div><a class="text-link" href="#notebooks">Tous les notebooks</a></div><div class="note-list">'+notebooks.map(noteRow).join('')+'</div></section>';
 }
 function catalog(){
- main.innerHTML=head('Parcours d’apprentissage','Un chemin des premières prédictions aux politiques qui apprennent à agir.')+'<div class="cards catalog">'+courses.map(card).join('')+'</div>';
+ main.innerHTML=head('Parcours d’apprentissage','Un chemin des premières prédictions aux politiques qui apprennent à agir.')+introductionLink('rl')+'<div class="cards catalog">'+courses.map(card).join('')+'</div>';
 }
 function lesson(c,i){
  const l=c.lessons[i],id=c.id+'/'+i,key=done.includes(id);
- const next=i+1<c.lessons.length?'lecon/'+c.id+'/'+(i+1):courses.indexOf(c)<courses.length-1?'lecon/'+courses[courses.indexOf(c)+1].id+'/0':'parcours';
+ const next=i+1<c.lessons.length?'lecon/'+c.id+'/'+(i+1):courses.indexOf(c)<courses.length-1?'parcours/'+courses[courses.indexOf(c)+1].id:'parcours';
  const source=l.link ? `<a class="text-link" href="${l.link[1]}" target="_blank" rel="noopener">${l.link[0]}</a>` : '';
  const contents=c.lessons.map((item,j)=>{
   const marker=done.includes(c.id+'/'+j) ? icon('check',16) : `<span>${j+1}</span>`;
   return `<a class="${j===i?'current':''}" href="#lecon/${c.id}/${j}">${marker}${item.title}</a>`;
  }).join('');
  main.innerHTML=`
-  <a class="text-link back" href="#parcours">Tous les parcours</a>
+  <a class="text-link back" href="#parcours/${c.id}">Introduction au parcours · ${c.title}</a>
   <div class="lesson-layout">
    <article class="lesson">
     <div class="eyebrow">${c.tag} · LEÇON ${i+1} / ${c.lessons.length}</div>
-    <h1>${l.title}</h1>
+    <h1>${l.title}</h1>${i===0?'<p class="opening-question">'+chapterGuides.rl[c.id][3]+'</p>':''}
     <p class="lead">${l.theory}</p>
     ${c.id==='network'?`<p><a class="concept-link" href="#neural/architecture?depuis=${encodeURIComponent('lecon/'+id)}">Suivre les entrées, les poids et la sortie dans le schéma interactif de NeuralClassroom</a></p>`:''}
     ${mathAside(topicFor[l.widget],l.formula)}<p>${l.notation}</p>
@@ -91,7 +91,7 @@ function lesson(c,i){
     <p>${l.after}</p>${c.lab?`<p><a class="soft" href="#laboratoire/${c.lab}">Essayer dans le laboratoire</a></p>`:''}${source}
     <div class="lesson-footer">
      <button id="finish" class="primary">${key?'Leçon terminée':'Marquer comme terminée'}</button>
-     <a class="text-link" href="#${next}">${next==='parcours'?'Retour aux parcours':'Leçon suivante'}</a>
+     <a class="text-link" href="#${next}">${next==='parcours'?'Retour aux parcours':next.startsWith('parcours/')?'Découvrir le parcours suivant':'Leçon suivante'}</a>
     </div>
    </article>
    <aside class="lesson-index panel"><div class="eyebrow">DANS CE PARCOURS</div><h3>${c.title}</h3>${contents}</aside>
@@ -155,6 +155,8 @@ function route(){
  if(restore){
   main.replaceChildren(...restore.nodes);originCache.delete(pathPart);
   room=path==='lecon'?'rl':path;active=path==='lecon'?'parcours':'cours';
+ }else if(Object.hasOwn(rooms,path)&&id==='introduction'){
+  room=path;active=path==='rl'?'accueil':'home';renderIntroduction(main,room);
  }else if(Object.hasOwn(units,path)){
   room=path;active=id==='labs'?'labs':id==='notebooks'?'notebooks':!id?'home':'cours';
   if(id==='labs')roomLabs(main,path,part);
@@ -168,7 +170,7 @@ function route(){
   }else if(!id)roomHome(main,path,id=>campusDone.has(id));
   else roomIndex(main,path,id=>campusDone.has(id),part);
  }else if(path==='reperes'){room=active='campus';renderOrientation(main);}
- else if(path==='parcours')catalog();
+ else if(path==='parcours'){if(course)rlChapter(main,course,done);else catalog();}
  else if(path==='lecon'&&course&&identifyLesson(pathPart)){active='parcours';lesson(course,Number(part));connectFormula(identifyLesson(pathPart));}
  else if(path==='laboratoire'){
   const name=['bandits','livraison','planification'].includes(id)?id:'paddle';
