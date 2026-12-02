@@ -96,7 +96,8 @@ function notes(n){
  main.innerHTML='<a class="text-link back" href="#notebooks">Tous les notebooks</a>'+head(n.title,n.summary)+'<article class="panel notebook"><span class="tag '+n.id+'">'+n.tag+'</span><h2>Extrait du notebook</h2><pre><code></code></pre><p>Ouvre le fichier avec un noyau Python 3, puis exécute les cellules dans l’ordre. Les exercices utilisent uniquement la bibliothèque standard.</p><div class="button-row"><a class="primary" download href="'+n.file+'">'+icon('download',16)+' Télécharger le notebook</a><a class="text-link" href="#lecon/'+n.id+'/0">Ouvrir la leçon associée</a></div></article>';
  main.querySelector('code').textContent=n.code;
 }
-let cleanup, currentPath='', originCache=null;
+let cleanup, currentPath='';
+const originCache=new Map();
 function identifyLesson(path){
  const [group,id,index]=path.split('/');
  if(group==='lecon'){
@@ -138,13 +139,13 @@ function route(){
   const focus=document.activeElement, y=window.scrollY;
   const widget=main.querySelector('#widget');
   const w=origin.kind==='loss'?Number(widget.querySelector('input').value):Number(widget.dataset.weight);
-  originCache={path:origin.path,y,focus,context:{kind:origin.kind,w},nodes:[...main.childNodes]};
+  originCache.set(origin.path,{path:origin.path,y,focus,context:{kind:origin.kind,w},nodes:[...main.childNodes]});
  }
- const restore=originCache?.path===pathPart?originCache:null;
+ const restore=originCache.get(pathPart);
  const course=courses.find(c=>c.id===id);
  let active=path,room='rl',crumb='';
  if(restore){
-  main.replaceChildren(...restore.nodes);originCache=null;
+  main.replaceChildren(...restore.nodes);originCache.delete(pathPart);
   room=path==='lecon'?'rl':path;active=path==='lecon'?'parcours':path;
  }else if(Object.hasOwn(units,path)){
   room=path;active=path;
@@ -154,7 +155,7 @@ function route(){
   }
   else if(Object.hasOwn(units[path],id)){
    const unitId=path+'/'+id;
-   renderUnit(main,path,id,{origin,context:origin&&originCache?.path===origin.path?originCache.context:{},finished:campusDone.has(unitId),onComplete:()=>{
+   renderUnit(main,path,id,{origin,context:origin?originCache.get(origin.path)?.context||{}:{},finished:campusDone.has(unitId),onComplete:()=>{
     campusDone.add(unitId);try{localStorage.setItem(campusKey,JSON.stringify([...campusDone]));}catch{}progress();
    }});
    connectFormula(identifyLesson(pathPart));

@@ -44,3 +44,11 @@ Les poids du modèle restent en mémoire pendant la navigation. Recharger la pag
 ## Lire le moteur
 
 Le fichier [agent.mjs](classroom/dist/agent.mjs) contient le jeu, la propagation avant, le choix d’action, le semi-gradient de Q-learning et l’évaluation reproductible. Chaque épisode comporte huit décisions. Le réseau utilise quatre observations, huit neurones cachés et trois valeurs de sortie. L’entraînement s’arrête en quittant le laboratoire ou en masquant l’onglet.
+
+## Parcours et ressources du campus
+
+Chaque classroom propose ses onglets Parcours, Laboratoires et Notebooks. MathClassroom regroupe les fonctions, l’analyse, l’algèbre linéaire et les probabilités dans les catégories de maths pures, puis leurs applications en ML. Les mots soulignés ouvrent une notion liée et proposent un retour au cours avec ses réglages.
+
+La première extension comprend 23 fiches de maths, 10 leçons ML et 7 leçons sur les réseaux. Les laboratoires offrent quatre expériences mathématiques, trois expériences ML et trois expériences de réseaux. Six nouveaux notebooks Python guidés complètent les deux notebooks RL.
+
+Le dépôt Git local conserve des étapes de travail. Utilise `git log --oneline` pour retrouver les versions enregistrées.
