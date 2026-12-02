@@ -1,3 +1,7 @@
+import {mathLessons} from './math-path.mjs';
+import {mathLabs} from './math-labs.mjs';
+import {mlLessons,mlLabs} from './ml-path.mjs';
+import {neuralLessons,neuralLabs} from './neural-path.mjs';
 import {icon,netArt,court} from './graphics.mjs';
 import {surfaceSVG,mathTopics,mathExperiment,topicFor} from './math-studio.mjs';
 import {regressionStudio,neuralStudio} from './model-studios.mjs';
@@ -19,7 +23,22 @@ const workshops={
   separer:{title:'Séparer deux demi-lunes',symbol:'∂L/∂w',intro:'Un classifieur binaire donne une probabilité à la classe 1. Deux demi-lunes imbriquées sont difficiles à séparer avec une seule droite. Un réseau peut transformer l’espace pour rendre une séparation linéaire plus efficace.',formula:'h = tanh(Wx + b)     ·     p = 1 / (1 + exp(−(v · h + c)))',why:'Deux neurones cachés produisent h₁ et h₂. Dans cet espace, la frontière p = 0,5 est la droite v · h + c = 0. La perte d’un point est −ln(p) pour la classe 1 et −ln(1−p) pour la classe 0. Une erreur confiante coûte cher. La rétropropagation ajuste tous les poids à partir de cette perte.',task:'Entraîne le réseau par lots de 50 époques. Un même point apparaît dans les deux fenêtres. À gauche, ses coordonnées restent les données mesurées. À droite, sa position change avec les poids. Observe à quel moment la droite sépare mieux les couleurs.',answer:'Le réseau déplace les représentations cachées et la frontière. Une époque parcourt les 64 points une fois. Le score affiché mesure l’ajustement sur ces points. Pour évaluer la généralisation, il faudrait des points gardés à part, comme dans MLClassroom.',topic:'chaine',experiment:neuralStudio}
  }
 };
-export const units={math:mathTopics,...workshops};
+export const units={math:{...mathTopics,...mathLessons},ml:{...workshops.ml,...mlLessons},neural:{...workshops.neural,...neuralLessons}};
+export const laboratories={math:mathLabs,ml:mlLabs,neural:neuralLabs};
+export const chapters={
+ math:[
+  ['Maths pures · Fonctions et opérations',['fonction','puissance','racine','exponentielle','logarithme']],
+  ['Maths pures · Du changement à la dérivée',['secante','tangente','derivee','gradient','chaine','pas']],
+  ['Maths pures · Algèbre linéaire',['produit','matrice','norme']],
+  ['Maths pures · Probabilités',['esperance','variance','ecart-type']],
+  ['Applications au machine learning',['perte','combinaison','activation','somme','bonus','bornes']]
+ ],
+ ml:[['Préparer les observations',['partager','fuite','standardiser']],['Prédire et généraliser',['ajuster','reference','regulariser','generaliser','validation']],['Décider avec un score',['seuil','precision']]],
+ neural:[['Calculer une prédiction',['neurone','couche-affine','softmax']],['Entraîner le réseau',['retropropagation','initialisation','mini-lots','separer']]]
+};
+export function roomTabs(id,active='cours'){
+ return '<div class="lab-switch" aria-label="Ressources du classroom">'+[['cours','Parcours'],['labs','Laboratoires'],['notebooks','Notebooks']].map(([key,title])=>`<a href="#${id}/${key}" ${key===active?'aria-current="page"':''}>${title}</a>`).join('')+'</div>';
+}
 const roomPath=id=>id==='rl'?'accueil':id;
 const introArt={
   math:()=>surfaceSVG(),ml:()=>'<svg viewBox="0 0 295 130" aria-hidden="true"><path d="M25 97 Q90 109 142 62T266 32" fill="none" stroke="#9e658e" stroke-width="2.6"/>'+[[39,94],[66,99],[89,83],[119,87],[153,54],[174,39],[200,46],[227,28],[251,31]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#ad799d"/>`).join('')+'</svg>',
@@ -31,11 +50,19 @@ export function campusHome(main){
  <div class="section-head"><h2>Les classrooms</h2></div><div class="campus-cards">${Object.entries(rooms).map(([id,r])=>`<a class="course-card" href="#${roomPath(id)}"><div class="cover ${r.theme} campus-art">${introArt[id]()}</div><div class="card-copy"><h3>${r.name}</h3><p>${r.question}</p></div></a>`).join('')}</div>`;
 }
 export function roomIndex(main,id,isDone){
- const room=rooms[id],list=Object.entries(units[id]);
- main.innerHTML=`<a class="text-link back" href="#campus">Campus ML</a><div class="page-head"><h1>${room.name}</h1><p>${room.question}</p></div><div class="note-list">${list.map(([key,l])=>`<a class="note-row" href="#${id}/${key}"><span class="note-icon">${icon(isDone(id+'/'+key)?'check':room.icon,21)}</span><span><strong>${l.title}</strong><small>${l.symbol}</small></span></a>`).join('')}</div>`;
+ const room=rooms[id];
+ main.innerHTML=`<a class="text-link back" href="#campus">Campus ML</a><div class="page-head"><h1>${room.name}</h1><p>${room.question}</p></div>${roomTabs(id)}
+ ${chapters[id].map(([title,keys])=>`<section class="curriculum-section"><h2>${title}</h2><div class="note-list">${keys.map(key=>{const l=units[id][key];return `<a class="note-row" href="#${id}/${key}"><span class="note-icon">${icon(isDone(id+'/'+key)?'check':room.icon,21)}</span><span><strong>${l.title}</strong><small>${l.symbol}</small></span></a>`;}).join('')}</div></section>`).join('')}`;
+}
+export function roomLabs(main,id,key){
+ const labs=laboratories[id],lab=labs.find(l=>l.id===key);
+ main.innerHTML=`<div class="page-head"><h1>${rooms[id].name} · Laboratoires</h1><p>Manipule les calculs, puis retrouve les leçons qui les expliquent.</p></div>${roomTabs(id,'labs')}
+ <div class="lab-switch">${labs.map(l=>`<a href="#${id}/labs/${l.id}" ${l===lab?'aria-current="page"':''}>${l.title}</a>`).join('')}</div>
+ ${lab?`<article class="panel"><h2>${lab.title}</h2><p>${lab.description}</p><p>${lab.task}</p><div id="lab-widget"></div></article><section class="panel related-lessons"><h2>Leçons associées</h2><div class="button-row">${lab.lessons.map(slug=>`<a class="soft" href="#${id}/${slug}">${units[id][slug].title}</a>`).join('')}</div></section>`:''}`;
+ if(lab)lab.render(main.querySelector('#lab-widget'));else roomLabs(main,id,labs[0].id);
 }
 export function mathAside(topic,formula){
- const l=mathTopics[topic];
+ const l=units.math[topic];
  return `<details class="math-aside"><summary class="formula"><span>${formula}</span><small>${icon('book',15)} Déplier la formule</small></summary><div class="math-note"><b>${l.title}</b><p>${l.intro}</p><p class="origin-calculation"></p><a class="soft detour" href="#math/${topic}">Manipuler dans MathClassroom</a></div></details>`;
 }
 export function renderUnit(main,id,key,{origin,context,finished,onComplete}){
@@ -44,16 +71,22 @@ export function renderUnit(main,id,key,{origin,context,finished,onComplete}){
  main.innerHTML=`${originLink}<a class="text-link back" href="#${id}">${room.name}</a><article class="lesson campus-lesson"><div class="eyebrow">${room.name}</div>
  <h1>${unit.title}</h1><p class="lead">${unit.intro}</p>${unit.topic?mathAside(unit.topic,unit.formula):`<div class="formula">${unit.formula}</div>`}
  <h2>D’où vient le calcul ?</h2><p>${unit.why}</p>
+ ${unit.steps?`<div class="lesson-example"><div class="eyebrow">Exemple</div><h2>${unit.exampleTitle}</h2><ol class="worked-example">${unit.steps.map(step=>`<li>${step}</li>`).join('')}</ol></div>`:''}
  <div class="experiment"><h2>${icon('flask')} À toi d’expérimenter</h2><p>${unit.task}</p><div id="widget"></div></div>
- <details class="lesson-check"><summary>Interpréter le résultat</summary><p>${unit.answer}</p></details>
+ <details class="lesson-check"><summary>${unit.check||'Interpréter le résultat'}</summary><p>${unit.answer}</p></details>
  <div class="lesson-footer"><button id="finish" class="primary" ${finished?'disabled':''}>${finished?'Leçon terminée':'Marquer comme terminée'}</button>${originLink||`<a class="text-link" href="#${id}">Retour à ${room.name}</a>`}</div></article>`;
  if(id==='math'){
   const related=courses.flatMap(c=>c.lessons.flatMap((l,i)=>topicFor[l.widget]===key?[['lecon/'+c.id+'/'+i,'RLClassroom',l.title]]:[]));
-  for(const [group,list] of Object.entries(workshops))for(const [slug,l] of Object.entries(list))if(l.topic===key)related.push([group+'/'+slug,rooms[group].name,l.title]);
+  for(const [group,list] of Object.entries({ml:units.ml,neural:units.neural}))for(const [slug,l] of Object.entries(list))if(l.topic===key)related.push([group+'/'+slug,rooms[group].name,l.title]);
   if(related.length)main.insertAdjacentHTML('beforeend',`<section class="panel related-lessons"><h2>Où intervient cette notion ?</h2><div class="button-row">${related.map(([link,name,title])=>`<a class="soft" href="#${link}">${name} · ${title}</a>`).join('')}</div></section>`);
  }
+ const order=chapters[id].flatMap(([,keys])=>keys),next=order[order.indexOf(key)+1];
+ const associated=laboratories[id].filter(l=>l.lessons.includes(key));
+ main.querySelector('.lesson-footer').insertAdjacentHTML('beforeend',next?`<a class="text-link" href="#${id}/${next}">Leçon suivante</a>`:'');
+ if(associated.length)main.insertAdjacentHTML('beforeend',`<section class="panel related-lessons"><h2>Expérimenter dans le laboratoire</h2><div class="button-row">${associated.map(l=>`<a class="soft" href="#${id}/labs/${l.id}">${l.title}</a>`).join('')}</div></section>`);
  const widget=main.querySelector('#widget');
- if(id==='math')mathExperiment(key,widget,context);
+ if(unit.experiment)unit.experiment(widget);
+ else if(id==='math')mathExperiment(key,widget,context);
  else unit.experiment(widget);
  const finish=main.querySelector('#finish');
  finish.onclick=()=>{onComplete();finish.textContent='Leçon terminée';finish.disabled=true;};

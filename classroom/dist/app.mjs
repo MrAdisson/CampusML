@@ -1,4 +1,6 @@
-import {campusHome,roomIndex,renderUnit,units,rooms,mathAside} from './campus.mjs';
+import {linkConcepts} from './knowledge.mjs';
+import {resources} from './resources.mjs';
+import {campusHome,roomIndex,roomTabs,roomLabs,renderUnit,units,rooms,mathAside} from './campus.mjs';
 import {topicFor} from './math-studio.mjs';
 import {icon,court,cover} from './graphics.mjs';
 import {courses,bindWidget} from './lessons.mjs';
@@ -25,6 +27,7 @@ function progress(){
 function navigation(room,active){
  const links=[['campus','Accueil du campus','home'],...Object.entries(rooms).map(([id,r])=>[id==='rl'?'accueil':id,r.name,r.icon])];
  nav.innerHTML=links.map(([id,label,ico])=>`<a href="#${id}" data-nav="${id}" ${(id==='accueil'?room==='rl':room===id)?'aria-current="page"':''}>${icon(ico,19)}${label}</a>`).join('');
+ if(room!=='rl'&&room!=='campus')nav.insertAdjacentHTML('beforeend','<div class="rl-nav">'+[['cours','Parcours','book'],['labs','Laboratoires','flask'],['notebooks','Notebooks','note']].map(([key,title,ico])=>`<a href="#${room}/${key}">${icon(ico,15)}${title}</a>`).join('')+'</div>');
  if(room==='rl')nav.insertAdjacentHTML('beforeend','<div class="rl-nav">'+items.slice(1).map(([id,label,ico])=>`<a href="#${id}" data-nav="${id}" ${active===id?'aria-current="page"':''}>${icon(ico,15)}${label}</a>`).join('')+'</div>');
 }
 document.querySelector('#avatar').innerHTML=icon('user');
@@ -102,9 +105,9 @@ function identifyLesson(path){
   const l=c.lessons[Number(index)];
   return l?{path,title:l.title,topic:topicFor[l.widget],kind:l.widget}:null;
  }
- if((group==='ml'||group==='neural')&&Object.hasOwn(units[group],id)&&path===group+'/'+id){
+ if(Object.hasOwn(units,group)&&Object.hasOwn(units[group],id)&&path===group+'/'+id){
   const u=units[group][id];
-  return {path,title:u.title,topic:u.topic,kind:id==='ajuster'?'loss':id};
+  return {path,title:u.title,topic:u.topic||id,kind:id==='ajuster'?'loss':id};
  }
  return null;
 }
@@ -130,7 +133,7 @@ function route(){
  const [pathPart,query='']=location.hash.slice(1).split('?');
  const [path,id,part]=pathPart.split('/');
  const source=identifyLesson(new URLSearchParams(query).get('depuis')||'');
- const origin=path==='math'&&source?.topic===id?source:null;
+ const origin=path==='math'&&source&&source.path!==pathPart?source:null;
  if(origin&&currentPath===origin.path){
   const focus=document.activeElement, y=window.scrollY;
   const widget=main.querySelector('#widget');
@@ -145,7 +148,11 @@ function route(){
   room=path==='lecon'?'rl':path;active=path==='lecon'?'parcours':path;
  }else if(Object.hasOwn(units,path)){
   room=path;active=path;
-  if(Object.hasOwn(units[path],id)){
+  if(id==='labs')roomLabs(main,path,part);
+  else if(id==='notebooks'){
+   main.innerHTML=`<div class="page-head"><h1>${rooms[path].name} · Notebooks</h1><p>Expériences Python guidées, exercices et calculs à vérifier dans Jupyter ou VS Code.</p></div>${roomTabs(path,'notebooks')}<div class="note-list">${resources.filter(r=>r.room===path).map(r=>`<div class="note-row"><span class="note-icon">${icon('note',21)}</span><span><strong>${r.title}</strong><small>Python 3 · bibliothèque standard</small><a class="text-link" href="#${path}/${r.lesson}">Ouvrir la leçon</a></span><a class="soft" href="${r.file}" download>Télécharger .ipynb</a></div>`).join('')}</div>`;
+  }
+  else if(Object.hasOwn(units[path],id)){
    const unitId=path+'/'+id;
    renderUnit(main,path,id,{origin,context:origin&&originCache?.path===origin.path?originCache.context:{},finished:campusDone.has(unitId),onComplete:()=>{
     campusDone.add(unitId);try{localStorage.setItem(campusKey,JSON.stringify([...campusDone]));}catch{}progress();
@@ -169,6 +176,7 @@ function route(){
  else if(path==='notebooks'||path==='notebook'){active='notebooks';notes(notebooks.find(n=>n.id===id));}
  else if(path==='accueil'||path==='rl'){active='accueil';home();}
  else{room=active='campus';campusHome(main);}
+ linkConcepts(main,pathPart,units.math);
  if(room==='rl')crumb=items.find(it=>it[0]===active)?.[1]||'RLClassroom';
  else crumb=main.querySelector('h1')?.textContent||'Campus ML';
  navigation(room,active);
