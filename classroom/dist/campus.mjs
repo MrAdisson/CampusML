@@ -2,7 +2,8 @@ import {mathLessons} from './math-path.mjs';
 import {mathLabs} from './math-labs.mjs';
 import {mlLessons,mlLabs} from './ml-path.mjs';
 import {neuralLessons,neuralLabs} from './neural-path.mjs';
-import {icon,netArt,court} from './graphics.mjs';
+import {resources} from './resources.mjs';
+import {cover,icon,netArt,court} from './graphics.mjs';
 import {surfaceSVG,mathTopics,mathExperiment,topicFor} from './math-studio.mjs';
 import {regressionStudio,neuralStudio} from './model-studios.mjs';
 import {bindWidget,courses} from './lessons.mjs';
@@ -36,9 +37,6 @@ export const chapters={
  ml:[['Préparer les observations',['partager','fuite','standardiser']],['Prédire et généraliser',['ajuster','reference','regulariser','generaliser','validation']],['Décider avec un score',['seuil','precision']]],
  neural:[['Calculer une prédiction',['neurone','couche-affine','softmax']],['Entraîner le réseau',['retropropagation','initialisation','mini-lots','separer']]]
 };
-export function roomTabs(id,active='cours'){
- return '<div class="lab-switch" aria-label="Ressources du classroom">'+[['cours','Parcours'],['labs','Laboratoires'],['notebooks','Notebooks']].map(([key,title])=>`<a href="#${id}/${key}" ${key===active?'aria-current="page"':''}>${title}</a>`).join('')+'</div>';
-}
 const roomPath=id=>id==='rl'?'accueil':id;
 const introArt={
   math:()=>surfaceSVG(),ml:()=>'<svg viewBox="0 0 295 130" aria-hidden="true"><path d="M25 97 Q90 109 142 62T266 32" fill="none" stroke="#9e658e" stroke-width="2.6"/>'+[[39,94],[66,99],[89,83],[119,87],[153,54],[174,39],[200,46],[227,28],[251,31]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#ad799d"/>`).join('')+'</svg>',
@@ -49,17 +47,58 @@ export function campusHome(main){
  <section class="hero campus-hero"><div class="hero-text"><div class="hero-label">${icon('layers',16)} MATHCLASSROOM</div><h2>Voir le gradient</h2><p>Fige un paramètre, coupe la surface de perte et observe la pente qui guide l’apprentissage.</p><div class="hero-actions"><a class="hero-cta" href="#math/derivee">${icon('play',16)} Manipuler la surface</a></div></div><div class="hero-visual">${surfaceSVG({w:-.45,b:.8})}</div></section>
  <div class="section-head"><h2>Les classrooms</h2></div><div class="campus-cards">${Object.entries(rooms).map(([id,r])=>`<a class="course-card" href="#${roomPath(id)}"><div class="cover ${r.theme} campus-art">${introArt[id]()}</div><div class="card-copy"><h3>${r.name}</h3><p>${r.question}</p></div></a>`).join('')}</div>`;
 }
-export function roomIndex(main,id,isDone){
- const room=rooms[id];
- main.innerHTML=`<a class="text-link back" href="#campus">Campus ML</a><div class="page-head"><h1>${room.name}</h1><p>${room.question}</p></div>${roomTabs(id)}
- ${chapters[id].map(([title,keys])=>`<section class="curriculum-section"><h2>${title}</h2><div class="note-list">${keys.map(key=>{const l=units[id][key];return `<a class="note-row" href="#${id}/${key}"><span class="note-icon">${icon(isDone(id+'/'+key)?'check':room.icon,21)}</span><span><strong>${l.title}</strong><small>${l.symbol}</small></span></a>`;}).join('')}</div></section>`).join('')}`;
+const chapterDescriptions={
+ math:['Lire les fonctions usuelles et comprendre ce que leurs opérations changent.','Construire la dérivée, puis suivre une direction qui réduit la perte.','Combiner des mesures et transformer leurs coordonnées.','Relier les probabilités à la moyenne et à la dispersion.','Retrouver ces outils dans les objectifs et les mises à jour des modèles.'],
+ ml:['Préparer des lots qui répondent à la question de généralisation.','Ajuster des paramètres et choisir la complexité à partir de nouvelles observations.','Passer des scores aux décisions et mesurer les erreurs.'],
+ neural:['Suivre les calculs des entrées jusqu’aux probabilités.','Remonter les gradients et observer les représentations apprises.']
+};
+export function roomNavigation(id,active='home'){
+ const sections=[['home','Vue d’ensemble','home'],['cours','Parcours','book'],['labs','Laboratoire','flask'],['notebooks','Notebooks','note']];
+ return '<div class="rl-nav">'+sections.map(([key,title,ico])=>`<a href="#${id}${key==='home'?'':'/'+key}" ${key===active?'aria-current="page"':''}>${icon(ico,15)}${title}</a>`).join('')+'</div>';
+}
+function sectionHead(title,ico,href,label){
+ return `<div class="section-head"><div class="section-title"><span class="section-icon">${icon(ico,20)}</span><h2>${title}</h2></div>${href?`<a class="text-link" href="${href}">${label}</a>`:''}</div>`;
+}
+function chapterCard(id,index,isDone){
+ const [title,keys]=chapters[id][index],completed=keys.filter(k=>isDone(id+'/'+k)).length;
+ const tag=id==='math'?(index<4?'Maths pures':'Applications au ML'):rooms[id].name;
+ const drawing=id==='math'?['gradient','gradient','network','bandits','policy'][index]:rooms[id].theme;
+ return `<a class="course-card" href="#${id}/cours/${index}">${cover(drawing)}<div class="card-copy"><span class="tag ${rooms[id].theme}">${tag}</span><h3>${title.replace('Maths pures · ','')}</h3><p>${chapterDescriptions[id][index]}</p><div class="card-meta"><span>${icon('book',15)}${keys.length} leçons</span><i></i><span>${completed} / ${keys.length} terminées</span></div></div></a>`;
+}
+function notebookRows(id){
+ return resources.filter(r=>r.room===id).map(r=>`<a class="note-row" href="#${id}/notebooks/${r.id}"><span class="note-icon">${icon('note',21)}</span><span><strong>${r.title}</strong><small>Expérience Python guidée et exercices</small></span><span class="filetype">.ipynb</span></a>`).join('');
+}
+export function roomHome(main,id,isDone){
+ const featured={math:'relief',ml:'regression',neural:'demi-lunes'};
+ const lab=laboratories[id].find(l=>l.id===featured[id]);
+ main.innerHTML=`<div class="page-head"><h1>${rooms[id].name}</h1><p>${rooms[id].question}</p></div>
+ <section class="hero campus-hero"><div class="hero-text"><div class="hero-label">${icon('flask',15)} LABORATOIRE INTERACTIF</div><h2>${lab.title}</h2><p>${lab.description}</p><div class="hero-actions"><a class="hero-cta" href="#${id}/labs/${lab.id}">${icon('play',16)} Ouvrir le laboratoire</a></div></div><div class="hero-visual">${introArt[id]()}</div></section>
+ <section>${sectionHead('Parcours d’apprentissage','book','#'+id+'/cours','Voir les parcours')}<div class="cards">${chapters[id].slice(0,3).map((_,i)=>chapterCard(id,i,isDone)).join('')}</div></section>
+ <section>${sectionHead('Notebooks pratiques','note','#'+id+'/notebooks','Tous les notebooks')}<div class="note-list">${notebookRows(id)}</div></section>`;
+}
+export function roomIndex(main,id,isDone,selected){
+ const index=Number(selected),chapter=/^\d+$/.test(selected||'')?chapters[id][index]:null;
+ if(chapter){
+  const [title,keys]=chapter;
+  main.innerHTML=`<a class="text-link back" href="#${id}/cours">Tous les parcours</a><div class="page-head"><div class="eyebrow">${rooms[id].name}</div><h1>${title.replace('Maths pures · ','')}</h1><p>${chapterDescriptions[id][index]}</p></div><div class="note-list">${keys.map(key=>{const l=units[id][key];return `<a class="note-row" href="#${id}/${key}"><span class="note-icon">${icon(isDone(id+'/'+key)?'check':'book',21)}</span><span><strong>${l.title}</strong><small>${l.symbol}</small></span></a>`;}).join('')}</div>`;
+  return;
+ }
+ main.innerHTML=`<div class="page-head"><h1>Parcours d’apprentissage</h1><p>${rooms[id].question}</p></div>`+(id==='math'?
+ `<section>${sectionHead('Maths pures','layers')}<div class="cards catalog">${chapters[id].slice(0,4).map((_,i)=>chapterCard(id,i,isDone)).join('')}</div></section><section>${sectionHead('Applications au machine learning','chip')}<div class="cards catalog">${chapterCard(id,4,isDone)}</div></section>`:
+ `<div class="cards catalog">${chapters[id].map((_,i)=>chapterCard(id,i,isDone)).join('')}</div>`);
+}
+export function roomNotebooks(main,id,key){
+ const notebook=resources.find(r=>r.room===id&&r.id===key);
+ if(!notebook){main.innerHTML=`<div class="page-head"><h1>Notebooks pratiques</h1><p>Des expériences Python à télécharger et à modifier dans Jupyter ou VS Code.</p></div><div class="note-list">${notebookRows(id)}</div>`;return;}
+ main.innerHTML=`<a class="text-link back" href="#${id}/notebooks">Tous les notebooks</a><div class="page-head"><h1>${notebook.title}</h1><p>Calcule, modifie les hypothèses et compare tes résultats aux cellules de vérification.</p></div><article class="panel notebook"><h2>Expérience Python guidée</h2><p>Le notebook présente la théorie, déroule un calcul puis propose des exercices et leur interprétation. Ouvre-le avec un noyau Python 3 et exécute les cellules dans l’ordre. La bibliothèque standard suffit.</p><div class="button-row"><a class="primary" href="${notebook.file}" download>${icon('download',16)} Télécharger le notebook</a><a class="text-link" href="#${id}/${notebook.lesson}">Ouvrir la leçon associée</a></div></article>`;
 }
 export function roomLabs(main,id,key){
- const labs=laboratories[id],lab=labs.find(l=>l.id===key);
- main.innerHTML=`<div class="page-head"><h1>${rooms[id].name} · Laboratoires</h1><p>Manipule les calculs, puis retrouve les leçons qui les expliquent.</p></div>${roomTabs(id,'labs')}
- <div class="lab-switch">${labs.map(l=>`<a href="#${id}/labs/${l.id}" ${l===lab?'aria-current="page"':''}>${l.title}</a>`).join('')}</div>
- ${lab?`<article class="panel"><h2>${lab.title}</h2><p>${lab.description}</p><p>${lab.task}</p><div id="lab-widget"></div></article><section class="panel related-lessons"><h2>Leçons associées</h2><div class="button-row">${lab.lessons.map(slug=>`<a class="soft" href="#${id}/${slug}">${units[id][slug].title}</a>`).join('')}</div></section>`:''}`;
- if(lab)lab.render(main.querySelector('#lab-widget'));else roomLabs(main,id,labs[0].id);
+ const labs=laboratories[id],lab=labs.find(l=>l.id===key)||labs[0];
+ main.innerHTML=`<div class="lab-switch" role="navigation" aria-label="Expériences du laboratoire">${labs.map(l=>`<a href="#${id}/labs/${l.id}" ${l===lab?'aria-current="page"':''}>${l.title}</a>`).join('')}</div>
+ <div class="page-head"><div class="eyebrow">${rooms[id].name} · LABORATOIRE</div><h1>${lab.title}</h1><p>${lab.description}</p></div>
+ <article class="panel"><h2>À toi d’expérimenter</h2><p>${lab.task}</p><div id="lab-widget"></div></article>
+ <section class="panel related-lessons"><h2>Leçons associées</h2><div class="button-row">${lab.lessons.map(slug=>`<a class="soft" href="#${id}/${slug}">${units[id][slug].title}</a>`).join('')}</div></section>`;
+ lab.render(main.querySelector('#lab-widget'));
 }
 export function mathAside(topic,formula){
  const l=units.math[topic];
@@ -67,14 +106,16 @@ export function mathAside(topic,formula){
 }
 export function renderUnit(main,id,key,{origin,context,finished,onComplete}){
  const unit=units[id][key],room=rooms[id];
+ const chapterIndex=chapters[id].findIndex(([,keys])=>keys.includes(key));
+ const [chapterTitle,chapterKeys]=chapters[id][chapterIndex];
  const originLink=origin?`<a class="soft back return-to-lesson" href="#${origin.path}">Reprendre « ${origin.title} »</a>`:'';
- main.innerHTML=`${originLink}<a class="text-link back" href="#${id}">${room.name}</a><article class="lesson campus-lesson"><div class="eyebrow">${room.name}</div>
+ main.innerHTML=`${originLink}<a class="text-link back" href="#${id}/cours/${chapterIndex}">${chapterTitle.replace('Maths pures · ','')}</a><div class="lesson-layout"><article class="lesson"><div class="eyebrow">${room.name}</div>
  <h1>${unit.title}</h1><p class="lead">${unit.intro}</p>${unit.topic?mathAside(unit.topic,unit.formula):`<div class="formula">${unit.formula}</div>`}
  <h2>D’où vient le calcul ?</h2><p>${unit.why}</p>
  ${unit.steps?`<div class="lesson-example"><div class="eyebrow">Exemple</div><h2>${unit.exampleTitle}</h2><ol class="worked-example">${unit.steps.map(step=>`<li>${step}</li>`).join('')}</ol></div>`:''}
  <div class="experiment"><h2>${icon('flask')} À toi d’expérimenter</h2><p>${unit.task}</p><div id="widget"></div></div>
  <details class="lesson-check"><summary>${unit.check||'Interpréter le résultat'}</summary><p>${unit.answer}</p></details>
- <div class="lesson-footer"><button id="finish" class="primary" ${finished?'disabled':''}>${finished?'Leçon terminée':'Marquer comme terminée'}</button>${originLink||`<a class="text-link" href="#${id}">Retour à ${room.name}</a>`}</div></article>`;
+ <div class="lesson-footer"><button id="finish" class="primary" ${finished?'disabled':''}>${finished?'Leçon terminée':'Marquer comme terminée'}</button>${originLink||`<a class="text-link" href="#${id}/cours/${chapterIndex}">Retour au parcours</a>`}</div></article><aside class="lesson-index panel"><div class="eyebrow">DANS CE PARCOURS</div><h3>${chapterTitle.replace('Maths pures · ','')}</h3>${chapterKeys.map(slug=>`<a class="${slug===key?'current':''}" href="#${id}/${slug}">${slug===key&&finished?icon('check',16):''}${units[id][slug].title}</a>`).join('')}</aside></div>`;
  if(id==='math'){
   const related=courses.flatMap(c=>c.lessons.flatMap((l,i)=>topicFor[l.widget]===key?[['lecon/'+c.id+'/'+i,'RLClassroom',l.title]]:[]));
   for(const [group,list] of Object.entries({ml:units.ml,neural:units.neural}))for(const [slug,l] of Object.entries(list))if(l.topic===key)related.push([group+'/'+slug,rooms[group].name,l.title]);
