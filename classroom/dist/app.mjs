@@ -1,3 +1,4 @@
+import {attachFormulaReading} from './formula-readings.mjs';
 import {chapterGuides} from './introductions.mjs';
 import {renderOrientation} from './orientation.mjs';
 import {linkConcepts} from './knowledge.mjs';
@@ -187,6 +188,7 @@ function route(){
  else if(path==='notebooks'||path==='notebook'){active='notebooks';notes(notebooks.find(n=>n.id===id));}
  else if(path==='accueil'||path==='rl'){active='accueil';home();}
  else{room=active='campus';campusHome(main);}
+ if(!restore&&identifyLesson(pathPart))attachFormulaReading(main.querySelector('article.lesson'),pathPart);
  linkConcepts(main,pathPart,units.math);
  if(room==='rl')crumb=items.find(it=>it[0]===active)?.[1]||'RLClassroom';
  else crumb=active==='home'?'Vue d’ensemble':main.querySelector('h1')?.textContent||'Campus ML';
