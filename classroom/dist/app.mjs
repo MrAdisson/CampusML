@@ -75,6 +75,7 @@ function lesson(c,i){
     <div class="eyebrow">${c.tag} · LEÇON ${i+1} / ${c.lessons.length}</div>
     <h1>${l.title}</h1>
     <p class="lead">${l.theory}</p>
+    ${c.id==='network'?`<p><a class="concept-link" href="#neural/architecture?depuis=${encodeURIComponent('lecon/'+id)}">Suivre les entrées, les poids et la sortie dans le schéma interactif de NeuralClassroom</a></p>`:''}
     ${mathAside(topicFor[l.widget],l.formula)}<p>${l.notation}</p>
     <div class="lesson-example"><div class="eyebrow">Exemple</div><h2>${l.exampleTitle}</h2>
     <p>${l.intro}</p><h3>${l.question}</h3><p>${l.setup}</p></div>
@@ -141,7 +142,7 @@ function route(){
  const [pathPart,query='']=location.hash.slice(1).split('?');
  const [path,id,part]=pathPart.split('/');
  const source=identifyLesson(new URLSearchParams(query).get('depuis')||'');
- const origin=path==='math'&&source&&source.path!==pathPart?source:null;
+ const origin=source&&identifyLesson(pathPart)&&source.path!==pathPart?source:null;
  if(origin&&currentPath===origin.path){
   const focus=document.activeElement, y=window.scrollY;
   const widget=main.querySelector('#widget');

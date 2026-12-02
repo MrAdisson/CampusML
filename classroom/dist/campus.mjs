@@ -1,3 +1,4 @@
+import {networkLesson,networkLab} from './network-explorer.mjs';
 import {deeperTheory,prerequisites} from './theory.mjs';
 import {calculusLessons,calculusReadings} from './calculus.mjs';
 import {mathLessons} from './math-path.mjs';
@@ -28,8 +29,8 @@ const workshops={
   separer:{title:'Séparer deux demi-lunes',symbol:'∂L/∂w',intro:'Un classifieur binaire donne une probabilité à la classe 1. Deux demi-lunes imbriquées sont difficiles à séparer avec une seule droite. Un réseau peut transformer l’espace pour rendre une séparation linéaire plus efficace.',formula:'h = tanh(Wx + b)     ·     p = 1 / (1 + exp(−(v · h + c)))',why:'Deux neurones cachés produisent h₁ et h₂. Dans cet espace, la frontière p = 0,5 est la droite v · h + c = 0. La perte d’un point est −ln(p) pour la classe 1 et −ln(1−p) pour la classe 0. Une erreur confiante coûte cher. La rétropropagation ajuste tous les poids à partir de cette perte.',task:'Entraîne le réseau par lots de 50 époques. Un même point apparaît dans les deux fenêtres. À gauche, ses coordonnées restent les données mesurées. À droite, sa position change avec les poids. Observe à quel moment la droite sépare mieux les couleurs.',answer:'Le réseau déplace les représentations cachées et la frontière. Une époque parcourt les 64 points une fois. Le score affiché mesure l’ajustement sur ces points. Pour évaluer la généralisation, il faudrait des points gardés à part, comme dans MLClassroom.',topic:'chaine',experiment:neuralStudio}
  }
 };
-export const units={math:{...mathTopics,...mathLessons,...calculusLessons},ml:{...workshops.ml,...mlLessons},neural:{...workshops.neural,...neuralLessons}};
-export const laboratories={math:mathLabs,ml:mlLabs,neural:neuralLabs};
+export const units={math:{...mathTopics,...mathLessons,...calculusLessons},ml:{...workshops.ml,...mlLessons},neural:{architecture:networkLesson,...workshops.neural,...neuralLessons}};
+export const laboratories={math:mathLabs,ml:mlLabs,neural:[networkLab,...neuralLabs]};
 export const chapters={
  math:[
   ['Maths pures · Fonctions et opérations',['fonction','puissance','racine','exponentielle','logarithme']],
@@ -39,7 +40,7 @@ export const chapters={
   ['Applications au machine learning',['perte','combinaison','activation','somme','bonus','bornes']]
  ],
  ml:[['Préparer les observations',['partager','fuite','standardiser']],['Prédire et généraliser',['ajuster','reference','regulariser','generaliser','validation']],['Décider avec un score',['seuil','precision']]],
- neural:[['Calculer une prédiction',['neurone','couche-affine','softmax']],['Entraîner le réseau',['retropropagation','initialisation','mini-lots','separer']]]
+ neural:[['Calculer une prédiction',['architecture','neurone','couche-affine','softmax']],['Entraîner le réseau',['retropropagation','initialisation','mini-lots','separer']]]
 };
 const roomPath=id=>id==='rl'?'accueil':id;
 const introArt={
@@ -83,7 +84,7 @@ function notebookRows(id){
  return resources.filter(r=>r.room===id).map(r=>`<a class="note-row" href="#${id}/notebooks/${r.id}"><span class="note-icon">${icon('note',21)}</span><span><strong>${r.title}</strong><small>Expérience Python guidée et exercices</small></span><span class="filetype">.ipynb</span></a>`).join('');
 }
 export function roomHome(main,id,isDone){
- const featured={math:'relief',ml:'regression',neural:'demi-lunes'};
+ const featured={math:'relief',ml:'regression',neural:'schema'};
  const lab=laboratories[id].find(l=>l.id===featured[id])||laboratories[id][0];
  main.innerHTML=`<div class="page-head"><h1>${rooms[id].name}</h1><p>${rooms[id].question}</p></div>
  <section class="hero campus-hero"><div class="hero-text"><div class="hero-label">${icon('flask',15)} LABORATOIRE INTERACTIF</div><h2>${lab.title}</h2><p>${lab.description}</p><div class="hero-actions"><a class="hero-cta" href="#${id}/labs/${lab.id}">${icon('play',16)} Ouvrir le laboratoire</a></div></div><div class="hero-visual">${introArt[id]()}</div></section>
