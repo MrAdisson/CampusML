@@ -1,3 +1,4 @@
+import {calculusLessons,calculusReadings} from './calculus.mjs';
 import {mathLessons} from './math-path.mjs';
 import {mathLabs} from './math-labs.mjs';
 import {mlLessons,mlLabs} from './ml-path.mjs';
@@ -24,12 +25,12 @@ const workshops={
   separer:{title:'Séparer deux demi-lunes',symbol:'∂L/∂w',intro:'Un classifieur binaire donne une probabilité à la classe 1. Deux demi-lunes imbriquées sont difficiles à séparer avec une seule droite. Un réseau peut transformer l’espace pour rendre une séparation linéaire plus efficace.',formula:'h = tanh(Wx + b)     ·     p = 1 / (1 + exp(−(v · h + c)))',why:'Deux neurones cachés produisent h₁ et h₂. Dans cet espace, la frontière p = 0,5 est la droite v · h + c = 0. La perte d’un point est −ln(p) pour la classe 1 et −ln(1−p) pour la classe 0. Une erreur confiante coûte cher. La rétropropagation ajuste tous les poids à partir de cette perte.',task:'Entraîne le réseau par lots de 50 époques. Un même point apparaît dans les deux fenêtres. À gauche, ses coordonnées restent les données mesurées. À droite, sa position change avec les poids. Observe à quel moment la droite sépare mieux les couleurs.',answer:'Le réseau déplace les représentations cachées et la frontière. Une époque parcourt les 64 points une fois. Le score affiché mesure l’ajustement sur ces points. Pour évaluer la généralisation, il faudrait des points gardés à part, comme dans MLClassroom.',topic:'chaine',experiment:neuralStudio}
  }
 };
-export const units={math:{...mathTopics,...mathLessons},ml:{...workshops.ml,...mlLessons},neural:{...workshops.neural,...neuralLessons}};
+export const units={math:{...mathTopics,...mathLessons,...calculusLessons},ml:{...workshops.ml,...mlLessons},neural:{...workshops.neural,...neuralLessons}};
 export const laboratories={math:mathLabs,ml:mlLabs,neural:neuralLabs};
 export const chapters={
  math:[
   ['Maths pures · Fonctions et opérations',['fonction','puissance','racine','exponentielle','logarithme']],
-  ['Maths pures · Du changement à la dérivée',['secante','tangente','derivee','gradient','chaine','pas']],
+  ['Maths pures · Du changement à la dérivée',['secante','tangente','usuelles','linearite','produitDerive','quotient','composition','calculPartiel','derivee','gradient','chaine','pas','bilanDerive']],
   ['Maths pures · Algèbre linéaire',['produit','matrice','norme']],
   ['Maths pures · Probabilités',['esperance','variance','ecart-type']],
   ['Applications au machine learning',['perte','combinaison','activation','somme','bonus','bornes']]
@@ -106,13 +107,14 @@ export function mathAside(topic,formula){
 }
 export function renderUnit(main,id,key,{origin,context,finished,onComplete}){
  const unit=units[id][key],room=rooms[id];
+ const reading=unit.reading||(id==='math'?calculusReadings[key]:null);
  const chapterIndex=chapters[id].findIndex(([,keys])=>keys.includes(key));
  const [chapterTitle,chapterKeys]=chapters[id][chapterIndex];
  const originLink=origin?`<a class="soft back return-to-lesson" href="#${origin.path}">Reprendre « ${origin.title} »</a>`:'';
  main.innerHTML=`${originLink}<a class="text-link back" href="#${id}/cours/${chapterIndex}">${chapterTitle.replace('Maths pures · ','')}</a><div class="lesson-layout"><article class="lesson"><div class="eyebrow">${room.name}</div>
- <h1>${unit.title}</h1><p class="lead">${unit.intro}</p>${unit.topic?mathAside(unit.topic,unit.formula):`<div class="formula">${unit.formula}</div>`}
+ <h1>${unit.title}</h1>${reading?reading:`<p class="lead">${unit.intro}</p>${unit.topic?mathAside(unit.topic,unit.formula):`<div class="formula">${unit.formula}</div>`}
  <h2>D’où vient le calcul ?</h2><p>${unit.why}</p>
- ${unit.steps?`<div class="lesson-example"><div class="eyebrow">Exemple</div><h2>${unit.exampleTitle}</h2><ol class="worked-example">${unit.steps.map(step=>`<li>${step}</li>`).join('')}</ol></div>`:''}
+ ${unit.steps?`<div class="lesson-example"><div class="eyebrow">Exemple</div><h2>${unit.exampleTitle}</h2><ol class="worked-example">${unit.steps.map(step=>`<li>${step}</li>`).join('')}</ol></div>`:''}`}
  <div class="experiment"><h2>${icon('flask')} À toi d’expérimenter</h2><p>${unit.task}</p><div id="widget"></div></div>
  <details class="lesson-check"><summary>${unit.check||'Interpréter le résultat'}</summary><p>${unit.answer}</p></details>
  <div class="lesson-footer"><button id="finish" class="primary" ${finished?'disabled':''}>${finished?'Leçon terminée':'Marquer comme terminée'}</button>${originLink||`<a class="text-link" href="#${id}/cours/${chapterIndex}">Retour au parcours</a>`}</div></article><aside class="lesson-index panel"><div class="eyebrow">DANS CE PARCOURS</div><h3>${chapterTitle.replace('Maths pures · ','')}</h3>${chapterKeys.map(slug=>`<a class="${slug===key?'current':''}" href="#${id}/${slug}">${slug===key&&finished?icon('check',16):''}${units[id][slug].title}</a>`).join('')}</aside></div>`;
