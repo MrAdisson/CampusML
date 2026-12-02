@@ -48,10 +48,14 @@ const introArt={
   neural:()=>'<svg viewBox="0 0 295 130" aria-hidden="true">'+netArt()+'</svg>',rl:()=>court()
 };
 export function campusHome(main){
- main.innerHTML=`<div class="page-head"><h1>Campus ML</h1><p>Un campus pour comprendre les mathématiques, entraîner des modèles et expérimenter avec leurs décisions.</p></div>
- <section class="hero campus-hero"><div class="hero-text"><div class="hero-label">${icon('layers',16)} MATHCLASSROOM</div><h2>Voir le gradient</h2><p>Fige un paramètre, coupe la surface de perte et observe la pente qui guide l’apprentissage.</p><div class="hero-actions"><a class="hero-cta" href="#math/derivee">${icon('play',16)} Manipuler la surface</a></div></div><div class="hero-visual">${surfaceSVG({w:-.45,b:.8})}</div></section>
- <section class="panel orientation-entry"><div><h2>ML, deep learning, RL… comment tout se relie ?</h2><p>Une introduction pour situer les sujets et choisir ton premier parcours.</p></div><a class="primary" href="#reperes">Commencer ici</a></section>
- <div class="section-head"><h2>Les classrooms</h2></div><div class="campus-cards">${Object.entries(rooms).map(([id,r])=>`<a class="course-card" href="#${roomPath(id)}"><div class="cover ${r.theme} campus-art">${introArt[id]()}</div><div class="card-copy"><span class="tag ${r.theme}">${r.role}</span><h3>${r.name}</h3><p>${r.question}</p></div></a>`).join('')}</div>`;
+ const group=(title,ids)=>`<section><div class="section-head"><h2>${title}</h2></div><div class="campus-cards">${ids.map(id=>{
+  const r=rooms[id];
+  return `<a class="course-card" href="#${roomPath(id)}"><div class="cover ${r.theme} campus-art">${introArt[id]()}</div><div class="card-copy"><span class="tag ${r.theme}">${r.role}</span><h3>${r.name}</h3><p>${r.question}</p></div></a>`;
+ }).join('')}</div></section>`;
+ main.innerHTML=`<div class="page-head"><h1>Campus ML</h1><p>Comprendre les données, apprendre à construire un modèle et vérifier ses décisions.</p></div>
+ <section class="hero campus-hero"><div class="hero-text"><div class="hero-label">${icon('book',16)} COMMENCER ICI</div><h2>Se repérer dans le machine learning</h2><p>Qu’apprend le modèle ? Où interviennent les réseaux, le RL, les images ou le texte ? Situe chaque sujet et choisis ton premier cours.</p><div class="hero-actions"><a class="hero-cta" href="#reperes">${icon('book',16)} Ouvrir le guide du campus</a></div></div><div class="hero-visual">${introArt.neural()}</div></section>
+ ${group('Fondations et méthodes',['math','data','ml','neural','rl'])}
+ ${group('Domaines d’application',['vision','language','timeseries'])}`;
 }
 const chapterDescriptions={
  math:['Lire les fonctions usuelles et comprendre ce que leurs opérations changent.','Construire la dérivée, puis suivre une direction qui réduit la perte.','Combiner des mesures et transformer leurs coordonnées.','Relier les probabilités à la moyenne et à la dispersion.','Retrouver ces outils dans les objectifs et les mises à jour des modèles.'],

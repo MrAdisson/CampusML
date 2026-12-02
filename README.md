@@ -13,6 +13,10 @@ Campus pédagogique en français pour explorer les fondations et les domaines d�
 
 - **LanguageClassroom** permet d’ajuster une table de bigrammes sur ses propres phrases, de suivre le lissage et d’inspecter un calcul d’attention causale.
 
+- **DataClassroom** suit des tickets bruts jusqu’au vecteur numérique, avec audit des unités et des doublons, imputation et encodage des catégories.
+
+Depuis l’accueil, **Ouvrir le guide du campus** relie les fondations aux trois domaines d’application. Le schéma de **NeuralClassroom** permet de suivre une prédiction dans un réseau à trois entrées, quatre neurones cachés et deux scores.
+
 Les liens directs vers les anciens cours continuent à fonctionner. La progression RL déjà enregistrée est incluse dans celle du campus.
 
 ## Ouvrir l’app
@@ -55,6 +59,6 @@ Le fichier [agent.mjs](classroom/dist/agent.mjs) contient le jeu, la propagation
 
 Chaque classroom propose ses onglets Parcours, Laboratoires et Notebooks. MathClassroom regroupe les fonctions, l’analyse, l’algèbre linéaire et les probabilités dans les catégories de maths pures, puis leurs applications en ML. Les mots soulignés ouvrent une notion liée et proposent un retour au cours avec ses réglages.
 
-Les fondations comprennent 30 leçons de maths, 10 leçons ML et 7 leçons sur les réseaux. Les laboratoires offrent quatre expériences mathématiques, trois expériences ML et trois expériences de réseaux. Six nouveaux notebooks Python guidés complètent les deux notebooks RL.
+Les fondations comprennent 30 leçons de maths, 10 leçons ML et 8 leçons sur les réseaux. Les laboratoires offrent quatre expériences mathématiques, trois expériences ML et quatre expériences de réseaux. Six nouveaux notebooks Python guidés complètent les deux notebooks RL.
 
 Le dépôt Git local conserve des étapes de travail. Utilise `git log --oneline` pour retrouver les versions enregistrées.
