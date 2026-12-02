@@ -1,3 +1,4 @@
+import {practiceLink} from './practice-cases.mjs';
 import {roomGuides,chapterGuides} from './introductions.mjs';
 import {networkLesson,networkLab} from './network-explorer.mjs';
 import {deeperTheory,prerequisites} from './theory.mjs';
@@ -93,7 +94,7 @@ export function renderIntroduction(main,id){
  <article class="lesson orientation study-guide"><div class="eyebrow">${rooms[id].name} · Introduction</div><h1>${g.title}</h1>
  <p class="lead">${g.lead}</p>${g.paragraphs.map(p=>'<p>'+p+'</p>').join('')}
  <h2>Comment les parcours s’enchaînent</h2><ol class="study-paths">${paths.map(p=>`<li><a class="concept-link" href="${p.href}">${p.name}</a><p>${p.guide[0]}</p></li>`).join('')}</ol>
- <a class="primary" href="${paths[0].href}">Ouvrir le premier parcours</a></article>`;
+ <a class="primary" href="${paths[0].href}">Ouvrir le premier parcours</a>${practiceLink(id)}</article>`;
 }
 function chapterOpening(guide,lessonPath,label){
  const [question,concept,journey]=guide;

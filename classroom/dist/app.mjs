@@ -1,3 +1,4 @@
+import {attachPractice} from './practice-cases.mjs';
 import {attachFormulaReading} from './formula-readings.mjs';
 import {chapterGuides} from './introductions.mjs';
 import {renderOrientation} from './orientation.mjs';
@@ -188,7 +189,11 @@ function route(){
  else if(path==='notebooks'||path==='notebook'){active='notebooks';notes(notebooks.find(n=>n.id===id));}
  else if(path==='accueil'||path==='rl'){active='accueil';home();}
  else{room=active='campus';campusHome(main);}
- if(!restore&&identifyLesson(pathPart))attachFormulaReading(main.querySelector('article.lesson'),pathPart);
+ if(!restore&&identifyLesson(pathPart)){
+  const article=main.querySelector('article.lesson');
+  attachFormulaReading(article,pathPart);
+  attachPractice(article,pathPart);
+ }
  linkConcepts(main,pathPart,units.math);
  if(room==='rl')crumb=items.find(it=>it[0]===active)?.[1]||'RLClassroom';
  else crumb=active==='home'?'Vue d’ensemble':main.querySelector('h1')?.textContent||'Campus ML';
@@ -199,6 +204,10 @@ function route(){
  document.body.classList.remove('menu-open');menu.setAttribute('aria-expanded','false');
  currentPath=pathPart;
  if(restore){restore.focus?.focus?.({preventScroll:true});window.scrollTo(0,restore.y);}
- else{main.focus({preventScroll:true});window.scrollTo(0,0);}
+ else{
+  const exercise=new URLSearchParams(query).get('exercice')==='1'&&main.querySelector('#case-title');
+  if(exercise){exercise.focus({preventScroll:true});exercise.scrollIntoView();}
+  else{main.focus({preventScroll:true});window.scrollTo(0,0);}
+ }
 }
 progress();route();window.addEventListener('hashchange',route);

@@ -77,3 +77,16 @@
 .formula-reading ol{padding-left:1.55rem}.formula-reading li{padding:.2rem 0 .45rem .25rem}
 .formula-reading li b,.formula-reading li span{display:block}
 .formula-reading li b{font:600 .94rem var(--mono);overflow-wrap:anywhere}
+
+.practice-entry{margin-top:1.25rem}
+.practice-case{margin:1.6rem 0;border:1px solid var(--line);border-radius:10px;padding:clamp(.85rem,2vw,1.4rem);background:#f8fbf7}
+.practice-case h2{margin:0 0 .8rem;scroll-margin-top:5rem}
+.practice-case fieldset{margin:0;padding:0;border:0;min-width:0}
+.practice-case legend{line-height:1.55;padding:0;margin-bottom:.75rem}
+.case-choice{display:flex;align-items:baseline;gap:.65rem;background:white;border:1px solid var(--line);border-radius:7px;padding:.7rem;margin:.4rem 0;cursor:pointer}
+.case-choice:focus-within{outline:2px solid #347055;outline-offset:1px}
+.case-choice input{flex:none;accent-color:#286548}
+.case-hint{margin:.8rem 0}.case-hint summary{color:#285d45;cursor:pointer}
+.case-feedback:empty{margin:0}
+.case-feedback[data-result]{border-left:3px solid #945e36;padding:.5rem .85rem}
+.case-feedback[data-result=correct]{border-color:#367451}
