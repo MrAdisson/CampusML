@@ -26,3 +26,5 @@
 @media(max-width:1150px){.campus-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.diagram-pair{grid-template-columns:1fr}.diagram-pair svg{max-height:180px}.campus-cards{grid-template-columns:1fr}.campus-hero .surface-svg{height:140px}}
 .curriculum-section{margin:24px 0}.curriculum-section h2{margin-bottom:13px}.concept-link{color:#24634b;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}.concept-link:hover{background:#e2edda;text-decoration-style:solid}#lab-widget{margin-top:16px}.ml-result svg{width:100%;display:block}.note-row span{min-width:0}.note-row>a{margin-left:auto;flex-shrink:0}@media(max-width:500px){.note-row{flex-wrap:wrap}.note-row>a{margin-left:55px}.note-row .text-link{display:block;margin-top:8px}}
+
+.classroom-group{display:grid;gap:3px}.classroom-link.is-open{color:#d5efcb;font-weight:650}.classroom-link.is-open svg{color:#b4dca8}.classroom-group .rl-nav{margin:0 0 9px 23px;padding:2px 0 2px 8px;display:grid;gap:2px}.classroom-group .rl-nav a{font-size:.86rem;padding:9px 10px}.classroom-group .rl-nav a[aria-current=page]{background:#305746;color:#e5f7df}

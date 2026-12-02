@@ -25,9 +25,16 @@ function progress(){
 }
 function navigation(room,active){
  const links=[['campus','Accueil du campus','home'],...Object.entries(rooms).map(([id,r])=>[id==='rl'?'accueil':id,r.name,r.icon])];
- nav.innerHTML=links.map(([id,label,ico])=>`<a href="#${id}" data-nav="${id}" ${(id==='accueil'?room==='rl':room===id)?'aria-current="page"':''}>${icon(ico,19)}${label}</a>`).join('');
- if(room!=='rl'&&room!=='campus')nav.insertAdjacentHTML('beforeend',roomNavigation(room,active));
- if(room==='rl')nav.insertAdjacentHTML('beforeend','<div class="rl-nav">'+items.map(([id,label,ico])=>`<a href="#${id}" data-nav="${id}" ${active===id?'aria-current="page"':''}>${icon(ico,15)}${label}</a>`).join('')+'</div>');
+ nav.innerHTML=links.map(([id,label,ico])=>{
+  const selected=id==='accueil'?room==='rl':room===id;
+  if(id==='campus')return `<a href="#campus" data-nav="campus" ${selected?'aria-current="page"':''}>${icon(ico,19)}${label}</a>`;
+  const current=selected?' class="classroom-link is-open" aria-current="location"':' class="classroom-link"';
+  let children='';
+  if(selected){
+   children=room==='rl'?'<div class="rl-nav">'+items.map(([key,title,symbol])=>`<a href="#${key}" data-nav="${key}" ${active===key?'aria-current="page"':''}>${icon(symbol,15)}${title}</a>`).join('')+'</div>':roomNavigation(room,active);
+  }
+  return `<div class="classroom-group" role="group" aria-label="${label}"><a href="#${id}" data-nav="${id}"${current}>${icon(ico,19)}${label}</a>${children}</div>`;
+ }).join('');
 }
 document.querySelector('#avatar').innerHTML=icon('user');
 document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();};
