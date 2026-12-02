@@ -31,6 +31,10 @@ python3 -m http.server 8472 --bind 127.0.0.1 --directory classroom/dist
 
 Ouvre [Campus ML sur localhost](http://127.0.0.1:8472). Les fichiers sont servis directement, sans compilation ni dépendances JavaScript. Le navigateur effectue tous les calculs.
 
+## Publication sur GitHub Pages
+
+Chaque push sur `main` publie `classroom/dist` avec GitHub Actions. Dans les paramètres du dépôt, sous **Pages → Build and deployment**, sélectionne **GitHub Actions** comme source.
+
 ## Expériences du laboratoire RL
 
 Les quatre onglets fonctionnent entièrement dans le navigateur. Le livreur peut avancer pas à pas ou en lecture animée, avec pause en quittant l’onglet. Les calculs accélérés sont limités à 100 tirages, 500 déplacements ou 25 balayages par clic.
