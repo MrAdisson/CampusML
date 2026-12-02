@@ -11,6 +11,8 @@ Campus pédagogique en français pour explorer les fondations et les domaines d�
 
 - **TimeSeriesClassroom** suit une station de vélos jour après jour. Les cours et le notebook comparent des prévisions saisonnières à un modèle ajusté sur le passé puis évalué à plusieurs horizons.
 
+- **LanguageClassroom** permet d’ajuster une table de bigrammes sur ses propres phrases, de suivre le lissage et d’inspecter un calcul d’attention causale.
+
 Les liens directs vers les anciens cours continuent à fonctionner. La progression RL déjà enregistrée est incluse dans celle du campus.
 
 ## Ouvrir l’app
