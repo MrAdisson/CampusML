@@ -21,7 +21,7 @@ export const rooms={
 };
 const workshops={
  ml:{
-  ajuster:{title:'Ajuster un modèle à des observations',symbol:'L = ½(ŷ − y)²',intro:'En régression supervisée, on souhaite prédire une quantité numérique. Chaque observation fournit une entrée x et une cible y. Il faut choisir une famille de fonctions, puis ajuster ses paramètres sur les observations.',formula:'f(x) = wx     ·     e = f(x) − y     ·     L = ½e²',why:'Une droite passant par l’origine a un seul paramètre. Le poids w détermine comment la prédiction change avec x. La demi-erreur quadratique donne un score positif aux écarts des deux signes et permet de calculer une pente pour améliorer le poids.',task:'Tu mesures 4 litres après 2 minutes d’arrosage. Varie le débit supposé. Repère deux débits qui obtiennent des prédictions différentes pour la même perte.',answer:'À 1,5 et 2,5 L/min, on prédit 3 et 5 litres. Dans les deux cas, la perte vaut 0,5. Pour choisir une famille de modèles, il faudra aussi examiner des mesures différentes de celles qui servent à ajuster w.',topic:'derivee',experiment:root=>bindWidget('loss',root)},
+  ajuster:{math:[],title:'Ajuster un modèle à des observations',symbol:'L = ½(ŷ − y)²',intro:'Apprendre à prédire, c’est partir de situations dont on connaît déjà la réponse pour construire une règle utilisable sur une nouvelle situation. Quand la réponse cherchée est un nombre, comme un volume ou une durée, on appelle cela une régression.',formula:'f(x) = wx     ·     e = f(x) − y     ·     L = ½e²',why:'Une droite passant par l’origine a un seul paramètre. Le poids w détermine comment la prédiction change avec x. La demi-erreur quadratique donne un score positif aux écarts des deux signes et permet de calculer une pente pour améliorer le poids.',task:'Tu mesures 4 litres après 2 minutes d’arrosage. Varie le débit supposé. Repère deux débits qui obtiennent des prédictions différentes pour la même perte.',answer:'À 1,5 et 2,5 L/min, on prédit 3 et 5 litres. Dans les deux cas, la perte vaut 0,5. Pour choisir une famille de modèles, il faudra aussi examiner des mesures différentes de celles qui servent à ajuster w.',topic:'derivee',experiment:root=>bindWidget('loss',root)},
   generaliser:{title:'Observer le surapprentissage',symbol:'MSE',intro:'Un modèle généralise quand il prédit correctement de nouvelles observations issues du même phénomène. Une courbe assez flexible peut aussi apprendre les irrégularités accidentelles de l’échantillon.',formula:'MSE = (1/n) Σᵢ (f(xᵢ) − yᵢ)²',why:'Le degré d fixe la complexité d’un polynôme. Pour chaque degré, on ajuste ses coefficients par moindres carrés sur les dix observations vertes. Les mesures orange restent à part pour choisir le degré par validation. Une évaluation finale indépendante demanderait encore un jeu de test.',task:'Commence au degré 1, puis essaie 3 et 9. Compare les erreurs et regarde ce qui se passe entre les points et près des bords. À chaque essai, les deux jeux de mesures sont identiques.',answer:'Au degré 9, dix coefficients permettent d’interpoler dix points d’abscisses distinctes. L’erreur d’entraînement peut atteindre zéro alors que les oscillations de la courbe augmentent l’erreur de validation. Le degré qui généralise le mieux dépend des données.',topic:'esperance',experiment:regressionStudio}
  },
  neural:{
@@ -39,7 +39,7 @@ export const chapters={
   ['Maths pures · Probabilités',['esperance','variance','ecart-type']],
   ['Applications au machine learning',['perte','combinaison','activation','somme','bonus','bornes']]
  ],
- ml:[['Préparer les observations',['partager','fuite','standardiser']],['Prédire et généraliser',['ajuster','reference','regulariser','generaliser','validation']],['Décider avec un score',['seuil','precision']]],
+ ml:[['D’une première prédiction aux données',['ajuster','partager','fuite','standardiser']],['Prédire et généraliser',['reference','generaliser','regulariser','validation']],['Décider avec un score',['seuil','precision']]],
  neural:[['Calculer une prédiction',['architecture','neurone','couche-affine','softmax']],['Entraîner le réseau',['retropropagation','initialisation','mini-lots','separer']]]
 };
 const roomPath=id=>id==='rl'?'accueil':id;
@@ -59,7 +59,7 @@ export function campusHome(main){
 }
 const chapterDescriptions={
  math:['Lire les fonctions usuelles et comprendre ce que leurs opérations changent.','Construire la dérivée, puis suivre une direction qui réduit la perte.','Combiner des mesures et transformer leurs coordonnées.','Relier les probabilités à la moyenne et à la dispersion.','Retrouver ces outils dans les objectifs et les mises à jour des modèles.'],
- ml:['Préparer des lots qui répondent à la question de généralisation.','Ajuster des paramètres et choisir la complexité à partir de nouvelles observations.','Passer des scores aux décisions et mesurer les erreurs.'],
+ ml:['Faire une prédiction, mesurer son erreur et choisir les observations qui permettront de la vérifier.','Ajuster des paramètres et choisir la complexité à partir de nouvelles observations.','Passer des scores aux décisions et mesurer les erreurs.'],
  neural:['Suivre les calculs des entrées jusqu’aux probabilités.','Remonter les gradients et observer les représentations apprises.']
 };
 for(const [id,domain] of Object.entries(domains)){
