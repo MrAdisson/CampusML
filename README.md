@@ -9,6 +9,8 @@ Campus pédagogique en français pour explorer les fondations et les domaines d�
 
 - **VisionClassroom** relie les pixels, le calcul d’un filtre, la classification et la segmentation. Les labs permettent d’inspecter les neuf produits d’une fenêtre, d’entraîner un lecteur de traits et de mesurer le recouvrement de deux masques.
 
+- **TimeSeriesClassroom** suit une station de vélos jour après jour. Les cours et le notebook comparent des prévisions saisonnières à un modèle ajusté sur le passé puis évalué à plusieurs horizons.
+
 Les liens directs vers les anciens cours continuent à fonctionner. La progression RL déjà enregistrée est incluse dans celle du campus.
 
 ## Ouvrir l’app

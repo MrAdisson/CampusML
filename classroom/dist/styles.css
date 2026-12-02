@@ -57,3 +57,6 @@
 .network-probe{background:#f7faf6;border:1px solid var(--line);padding:12px;border-radius:8px;margin:12px 0}
 .network-probe h3{margin-top:0}.network-result{margin:12px 0}.network-result label{display:flex;align-items:center;gap:8px;margin:6px 0}
 .network-result meter{width:clamp(60px,45%,200px)}
+
+#lab-widget pre,.experiment pre{max-width:100%;overflow-x:auto}
+.backtest-table,.lang-att,.lang-test{overflow-x:auto}
