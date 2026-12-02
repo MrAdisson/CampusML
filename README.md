@@ -1,11 +1,13 @@
 # Campus ML
 
-Campus pédagogique en français regroupant quatre classrooms. L’accueil reprend l’interface de RLClassroom.
+Campus pédagogique en français pour explorer les fondations et les domaines d’application du machine learning. L’accueil reprend l’interface de RLClassroom.
 
 - **MathClassroom** permet de manipuler les dérivées partielles sur une surface de perte en 3D et sa coupe en 2D, la tangente de tanh, la règle de la chaîne, les espérances et le clipping de PPO.
 - **MLClassroom** relie la régression au choix de complexité d’un modèle avec des mesures distinctes pour l’ajustement et la validation.
 - **NeuralClassroom** montre les représentations d’un petit réseau pendant son entraînement sur deux demi-lunes.
 - **RLClassroom** conserve ses leçons, ses jeux et ses notebooks. Depuis une leçon, déplie la formule pour lire l’explication et ouvrir MathClassroom. Le bouton de reprise retrouve la leçon et ses réglages dans le même onglet.
+
+- **VisionClassroom** relie les pixels, le calcul d’un filtre, la classification et la segmentation. Les labs permettent d’inspecter les neuf produits d’une fenêtre, d’entraîner un lecteur de traits et de mesurer le recouvrement de deux masques.
 
 Les liens directs vers les anciens cours continuent à fonctionner. La progression RL déjà enregistrée est incluse dans celle du campus.
 
@@ -49,6 +51,6 @@ Le fichier [agent.mjs](classroom/dist/agent.mjs) contient le jeu, la propagation
 
 Chaque classroom propose ses onglets Parcours, Laboratoires et Notebooks. MathClassroom regroupe les fonctions, l’analyse, l’algèbre linéaire et les probabilités dans les catégories de maths pures, puis leurs applications en ML. Les mots soulignés ouvrent une notion liée et proposent un retour au cours avec ses réglages.
 
-La première extension comprend 23 fiches de maths, 10 leçons ML et 7 leçons sur les réseaux. Les laboratoires offrent quatre expériences mathématiques, trois expériences ML et trois expériences de réseaux. Six nouveaux notebooks Python guidés complètent les deux notebooks RL.
+Les fondations comprennent 30 leçons de maths, 10 leçons ML et 7 leçons sur les réseaux. Les laboratoires offrent quatre expériences mathématiques, trois expériences ML et trois expériences de réseaux. Six nouveaux notebooks Python guidés complètent les deux notebooks RL.
 
 Le dépôt Git local conserve des étapes de travail. Utilise `git log --oneline` pour retrouver les versions enregistrées.

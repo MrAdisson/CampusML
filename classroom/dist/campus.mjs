@@ -4,7 +4,9 @@ import {mathLessons} from './math-path.mjs';
 import {mathLabs} from './math-labs.mjs';
 import {mlLessons,mlLabs} from './ml-path.mjs';
 import {neuralLessons,neuralLabs} from './neural-path.mjs';
-import {resources} from './resources.mjs';
+import {resources as foundationNotebooks} from './resources.mjs';
+import {domains} from './domains.mjs';
+const resources=[...foundationNotebooks,...Object.values(domains).flatMap(d=>d.notebooks)];
 import {cover,icon,netArt,court} from './graphics.mjs';
 import {surfaceSVG,mathTopics,mathExperiment,topicFor} from './math-studio.mjs';
 import {regressionStudio,neuralStudio} from './model-studios.mjs';
@@ -55,6 +57,15 @@ const chapterDescriptions={
  ml:['Préparer des lots qui répondent à la question de généralisation.','Ajuster des paramètres et choisir la complexité à partir de nouvelles observations.','Passer des scores aux décisions et mesurer les erreurs.'],
  neural:['Suivre les calculs des entrées jusqu’aux probabilités.','Remonter les gradients et observer les représentations apprises.']
 };
+for(const [id,domain] of Object.entries(domains)){
+ rooms[id]=domain.room;
+ units[id]=domain.lessons;
+ chapters[id]=domain.chapters;
+ laboratories[id]=domain.labs;
+ introArt[id]=domain.art;
+ chapterDescriptions[id]=domain.descriptions;
+}
+
 export function roomNavigation(id,active='home'){
  const sections=[['home','Vue d’ensemble','home'],['cours','Parcours','book'],['labs','Laboratoire','flask'],['notebooks','Notebooks','note']];
  return '<div class="rl-nav">'+sections.map(([key,title,ico])=>`<a href="#${id}${key==='home'?'':'/'+key}" ${key===active?'aria-current="page"':''}>${icon(ico,15)}${title}</a>`).join('')+'</div>';
@@ -66,14 +77,14 @@ function chapterCard(id,index,isDone){
  const [title,keys]=chapters[id][index],completed=keys.filter(k=>isDone(id+'/'+k)).length;
  const tag=id==='math'?(index<4?'Maths pures':'Applications au ML'):rooms[id].name;
  const drawing=id==='math'?['gradient','gradient','network','bandits','policy'][index]:rooms[id].theme;
- return `<a class="course-card" href="#${id}/cours/${index}">${cover(drawing)}<div class="card-copy"><span class="tag ${rooms[id].theme}">${tag}</span><h3>${title.replace('Maths pures · ','')}</h3><p>${chapterDescriptions[id][index]}</p><div class="card-meta"><span>${icon('book',15)}${keys.length} leçons</span><i></i><span>${completed} / ${keys.length} terminées</span></div></div></a>`;
+ return `<a class="course-card" href="#${id}/cours/${index}">${domains[id]?'<div class="cover '+drawing+' campus-art">'+introArt[id]()+'</div>':cover(drawing)}<div class="card-copy"><span class="tag ${rooms[id].theme}">${tag}</span><h3>${title.replace('Maths pures · ','')}</h3><p>${chapterDescriptions[id][index]}</p><div class="card-meta"><span>${icon('book',15)}${keys.length} leçons</span><i></i><span>${completed} / ${keys.length} terminées</span></div></div></a>`;
 }
 function notebookRows(id){
  return resources.filter(r=>r.room===id).map(r=>`<a class="note-row" href="#${id}/notebooks/${r.id}"><span class="note-icon">${icon('note',21)}</span><span><strong>${r.title}</strong><small>Expérience Python guidée et exercices</small></span><span class="filetype">.ipynb</span></a>`).join('');
 }
 export function roomHome(main,id,isDone){
  const featured={math:'relief',ml:'regression',neural:'demi-lunes'};
- const lab=laboratories[id].find(l=>l.id===featured[id]);
+ const lab=laboratories[id].find(l=>l.id===featured[id])||laboratories[id][0];
  main.innerHTML=`<div class="page-head"><h1>${rooms[id].name}</h1><p>${rooms[id].question}</p></div>
  <section class="hero campus-hero"><div class="hero-text"><div class="hero-label">${icon('flask',15)} LABORATOIRE INTERACTIF</div><h2>${lab.title}</h2><p>${lab.description}</p><div class="hero-actions"><a class="hero-cta" href="#${id}/labs/${lab.id}">${icon('play',16)} Ouvrir le laboratoire</a></div></div><div class="hero-visual">${introArt[id]()}</div></section>
  <section>${sectionHead('Parcours d’apprentissage','book','#'+id+'/cours','Voir les parcours')}<div class="cards">${chapters[id].slice(0,3).map((_,i)=>chapterCard(id,i,isDone)).join('')}</div></section>
@@ -111,7 +122,7 @@ export function renderUnit(main,id,key,{origin,context,finished,onComplete}){
  const unit=units[id][key],room=rooms[id];
  const reading=unit.reading||(id==='math'?calculusReadings[key]:null);
  const theory=deeperTheory[id]?.[key]||'';
- const prerequisiteLinks=(prerequisites[id]?.[key]||[]).map(slug=>'<a href="#math/'+slug+'?depuis='+encodeURIComponent(id+'/'+key)+'">'+units.math[slug].title+'</a>').join(' · ');
+ const prerequisiteLinks=(unit.math||prerequisites[id]?.[key]||[]).map(slug=>'<a href="#math/'+slug+'?depuis='+encodeURIComponent(id+'/'+key)+'">'+units.math[slug].title+'</a>').join(' · ');
  const chapterIndex=chapters[id].findIndex(([,keys])=>keys.includes(key));
  const [chapterTitle,chapterKeys]=chapters[id][chapterIndex];
  const originLink=origin?`<a class="soft back return-to-lesson" href="#${origin.path}">Reprendre « ${origin.title} »</a>`:'';
@@ -124,7 +135,7 @@ export function renderUnit(main,id,key,{origin,context,finished,onComplete}){
  <div class="lesson-footer"><button id="finish" class="primary" ${finished?'disabled':''}>${finished?'Leçon terminée':'Marquer comme terminée'}</button>${originLink||`<a class="text-link" href="#${id}/cours/${chapterIndex}">Retour au parcours</a>`}</div></article><aside class="lesson-index panel"><div class="eyebrow">DANS CE PARCOURS</div><h3>${chapterTitle.replace('Maths pures · ','')}</h3>${chapterKeys.map(slug=>`<a class="${slug===key?'current':''}" href="#${id}/${slug}">${slug===key&&finished?icon('check',16):''}${units[id][slug].title}</a>`).join('')}</aside></div>`;
  if(id==='math'){
   const related=courses.flatMap(c=>c.lessons.flatMap((l,i)=>topicFor[l.widget]===key?[['lecon/'+c.id+'/'+i,'RLClassroom',l.title]]:[]));
-  for(const [group,list] of Object.entries({ml:units.ml,neural:units.neural}))for(const [slug,l] of Object.entries(list))if(l.topic===key)related.push([group+'/'+slug,rooms[group].name,l.title]);
+  for(const [group,list] of Object.entries(units).filter(([id])=>id!=='math'))for(const [slug,l] of Object.entries(list))if(l.topic===key||l.math?.includes(key))related.push([group+'/'+slug,rooms[group].name,l.title]);
   if(related.length)main.insertAdjacentHTML('beforeend',`<section class="panel related-lessons"><h2>Où intervient cette notion ?</h2><div class="button-row">${related.map(([link,name,title])=>`<a class="soft" href="#${link}">${name} · ${title}</a>`).join('')}</div></section>`);
  }
  const order=chapters[id].flatMap(([,keys])=>keys),next=order[order.indexOf(key)+1];
