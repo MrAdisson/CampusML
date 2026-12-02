@@ -1,0 +1,60 @@
+import {icon,netArt,court} from './graphics.mjs';
+import {surfaceSVG,mathTopics,mathExperiment,topicFor} from './math-studio.mjs';
+import {regressionStudio,neuralStudio} from './model-studios.mjs';
+import {bindWidget,courses} from './lessons.mjs';
+
+export const rooms={
+ math:{name:'MathClassroom',theme:'gradient',question:'Comment lire et manipuler les formules du machine learning ?',icon:'layers'},
+ ml:{name:'MLClassroom',theme:'policy',question:'Comment apprendre à partir de mesures et généraliser à de nouveaux exemples ?',icon:'target'},
+ neural:{name:'NeuralClassroom',theme:'network',question:'Qu’apprend chaque couche quand on entraîne un réseau de neurones ?',icon:'chip'},
+ rl:{name:'RLClassroom',theme:'loop',question:'Comment un agent apprend-il à agir grâce aux conséquences de ses décisions ?',icon:'flask'}
+};
+const workshops={
+ ml:{
+  ajuster:{title:'Ajuster un modèle à des observations',symbol:'L = ½(ŷ − y)²',intro:'En régression supervisée, on souhaite prédire une quantité numérique. Chaque observation fournit une entrée x et une cible y. Il faut choisir une famille de fonctions, puis ajuster ses paramètres sur les observations.',formula:'f(x) = wx     ·     e = f(x) − y     ·     L = ½e²',why:'Une droite passant par l’origine a un seul paramètre. Le poids w détermine comment la prédiction change avec x. La demi-erreur quadratique donne un score positif aux écarts des deux signes et permet de calculer une pente pour améliorer le poids.',task:'Tu mesures 4 litres après 2 minutes d’arrosage. Varie le débit supposé. Repère deux débits qui obtiennent des prédictions différentes pour la même perte.',answer:'À 1,5 et 2,5 L/min, on prédit 3 et 5 litres. Dans les deux cas, la perte vaut 0,5. Pour choisir une famille de modèles, il faudra aussi examiner des mesures différentes de celles qui servent à ajuster w.',topic:'derivee',experiment:root=>bindWidget('loss',root)},
+  generaliser:{title:'Observer le surapprentissage',symbol:'MSE',intro:'Un modèle généralise quand il prédit correctement de nouvelles observations issues du même phénomène. Une courbe assez flexible peut aussi apprendre les irrégularités accidentelles de l’échantillon.',formula:'MSE = (1/n) Σᵢ (f(xᵢ) − yᵢ)²',why:'Le degré d fixe la complexité d’un polynôme. Pour chaque degré, on ajuste ses coefficients par moindres carrés sur les dix observations vertes. Les mesures orange restent à part pour choisir le degré par validation. Une évaluation finale indépendante demanderait encore un jeu de test.',task:'Commence au degré 1, puis essaie 3 et 9. Compare les erreurs et regarde ce qui se passe entre les points et près des bords. À chaque essai, les deux jeux de mesures sont identiques.',answer:'Au degré 9, dix coefficients permettent d’interpoler dix points d’abscisses distinctes. L’erreur d’entraînement peut atteindre zéro alors que les oscillations de la courbe augmentent l’erreur de validation. Le degré qui généralise le mieux dépend des données.',topic:'esperance',experiment:regressionStudio}
+ },
+ neural:{
+  neurone:{title:'Construire une représentation',symbol:'h = tanh(w · x + b)',intro:'Une représentation est une nouvelle description de l’entrée. Un neurone combine les mesures selon ses poids, décale la somme par son biais, puis applique une activation.',formula:'z = w₁x₁ + w₂x₂ + b     ·     h = tanh(z)',why:'Le produit scalaire additionne les contributions de toutes les entrées. L’activation rend cette transformation non linéaire. Avec des transformations purement affines, composer plusieurs couches reviendrait encore à une seule transformation affine.',task:'Pour deux capteurs normalisés, garde x₁ = 0,6 et x₂ = −0,2. Déplace le poids du premier capteur. À quel réglage les contributions s’annulent-elles ?',answer:'Avec w₂ = 1 et b = 0, la somme est nulle vers w₁ = ⅓. Chaque neurone peut placer ce seuil ailleurs. Deux neurones produisent deux coordonnées cachées pour représenter le même point.',topic:'activation',experiment:root=>bindWidget('neuron',root)},
+  separer:{title:'Séparer deux demi-lunes',symbol:'∂L/∂w',intro:'Un classifieur binaire donne une probabilité à la classe 1. Deux demi-lunes imbriquées sont difficiles à séparer avec une seule droite. Un réseau peut transformer l’espace pour rendre une séparation linéaire plus efficace.',formula:'h = tanh(Wx + b)     ·     p = 1 / (1 + exp(−(v · h + c)))',why:'Deux neurones cachés produisent h₁ et h₂. Dans cet espace, la frontière p = 0,5 est la droite v · h + c = 0. La perte d’un point est −ln(p) pour la classe 1 et −ln(1−p) pour la classe 0. Une erreur confiante coûte cher. La rétropropagation ajuste tous les poids à partir de cette perte.',task:'Entraîne le réseau par lots de 50 époques. Un même point apparaît dans les deux fenêtres. À gauche, ses coordonnées restent les données mesurées. À droite, sa position change avec les poids. Observe à quel moment la droite sépare mieux les couleurs.',answer:'Le réseau déplace les représentations cachées et la frontière. Une époque parcourt les 64 points une fois. Le score affiché mesure l’ajustement sur ces points. Pour évaluer la généralisation, il faudrait des points gardés à part, comme dans MLClassroom.',topic:'chaine',experiment:neuralStudio}
+ }
+};
+export const units={math:mathTopics,...workshops};
+const roomPath=id=>id==='rl'?'accueil':id;
+const introArt={
+  math:()=>surfaceSVG(),ml:()=>'<svg viewBox="0 0 295 130" aria-hidden="true"><path d="M25 97 Q90 109 142 62T266 32" fill="none" stroke="#9e658e" stroke-width="2.6"/>'+[[39,94],[66,99],[89,83],[119,87],[153,54],[174,39],[200,46],[227,28],[251,31]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#ad799d"/>`).join('')+'</svg>',
+  neural:()=>'<svg viewBox="0 0 295 130" aria-hidden="true">'+netArt()+'</svg>',rl:()=>court()
+};
+export function campusHome(main){
+ main.innerHTML=`<div class="page-head"><h1>Campus ML</h1><p>Un campus pour comprendre les mathématiques, entraîner des modèles et expérimenter avec leurs décisions.</p></div>
+ <section class="hero campus-hero"><div class="hero-text"><div class="hero-label">${icon('layers',16)} MATHCLASSROOM</div><h2>Voir le gradient</h2><p>Fige un paramètre, coupe la surface de perte et observe la pente qui guide l’apprentissage.</p><div class="hero-actions"><a class="hero-cta" href="#math/derivee">${icon('play',16)} Manipuler la surface</a></div></div><div class="hero-visual">${surfaceSVG({w:-.45,b:.8})}</div></section>
+ <div class="section-head"><h2>Les classrooms</h2></div><div class="campus-cards">${Object.entries(rooms).map(([id,r])=>`<a class="course-card" href="#${roomPath(id)}"><div class="cover ${r.theme} campus-art">${introArt[id]()}</div><div class="card-copy"><h3>${r.name}</h3><p>${r.question}</p></div></a>`).join('')}</div>`;
+}
+export function roomIndex(main,id,isDone){
+ const room=rooms[id],list=Object.entries(units[id]);
+ main.innerHTML=`<a class="text-link back" href="#campus">Campus ML</a><div class="page-head"><h1>${room.name}</h1><p>${room.question}</p></div><div class="note-list">${list.map(([key,l])=>`<a class="note-row" href="#${id}/${key}"><span class="note-icon">${icon(isDone(id+'/'+key)?'check':room.icon,21)}</span><span><strong>${l.title}</strong><small>${l.symbol}</small></span></a>`).join('')}</div>`;
+}
+export function mathAside(topic,formula){
+ const l=mathTopics[topic];
+ return `<details class="math-aside"><summary class="formula"><span>${formula}</span><small>${icon('book',15)} Déplier la formule</small></summary><div class="math-note"><b>${l.title}</b><p>${l.intro}</p><p class="origin-calculation"></p><a class="soft detour" href="#math/${topic}">Manipuler dans MathClassroom</a></div></details>`;
+}
+export function renderUnit(main,id,key,{origin,context,finished,onComplete}){
+ const unit=units[id][key],room=rooms[id];
+ const originLink=origin?`<a class="soft back return-to-lesson" href="#${origin.path}">Reprendre « ${origin.title} »</a>`:'';
+ main.innerHTML=`${originLink}<a class="text-link back" href="#${id}">${room.name}</a><article class="lesson campus-lesson"><div class="eyebrow">${room.name}</div>
+ <h1>${unit.title}</h1><p class="lead">${unit.intro}</p>${unit.topic?mathAside(unit.topic,unit.formula):`<div class="formula">${unit.formula}</div>`}
+ <h2>D’où vient le calcul ?</h2><p>${unit.why}</p>
+ <div class="experiment"><h2>${icon('flask')} À toi d’expérimenter</h2><p>${unit.task}</p><div id="widget"></div></div>
+ <details class="lesson-check"><summary>Interpréter le résultat</summary><p>${unit.answer}</p></details>
+ <div class="lesson-footer"><button id="finish" class="primary" ${finished?'disabled':''}>${finished?'Leçon terminée':'Marquer comme terminée'}</button>${originLink||`<a class="text-link" href="#${id}">Retour à ${room.name}</a>`}</div></article>`;
+ if(id==='math'){
+  const related=courses.flatMap(c=>c.lessons.flatMap((l,i)=>topicFor[l.widget]===key?[['lecon/'+c.id+'/'+i,'RLClassroom',l.title]]:[]));
+  for(const [group,list] of Object.entries(workshops))for(const [slug,l] of Object.entries(list))if(l.topic===key)related.push([group+'/'+slug,rooms[group].name,l.title]);
+  if(related.length)main.insertAdjacentHTML('beforeend',`<section class="panel related-lessons"><h2>Où intervient cette notion ?</h2><div class="button-row">${related.map(([link,name,title])=>`<a class="soft" href="#${link}">${name} · ${title}</a>`).join('')}</div></section>`);
+ }
+ const widget=main.querySelector('#widget');
+ if(id==='math')mathExperiment(key,widget,context);
+ else unit.experiment(widget);
+ const finish=main.querySelector('#finish');
+ finish.onclick=()=>{onComplete();finish.textContent='Leçon terminée';finish.disabled=true;};
+}
