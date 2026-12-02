@@ -1,3 +1,4 @@
+import {deeperTheory} from './theory.mjs';
 import {calculusLessons,calculusReadings} from './calculus.mjs';
 import {mathLessons} from './math-path.mjs';
 import {mathLabs} from './math-labs.mjs';
@@ -108,12 +109,13 @@ export function mathAside(topic,formula){
 export function renderUnit(main,id,key,{origin,context,finished,onComplete}){
  const unit=units[id][key],room=rooms[id];
  const reading=unit.reading||(id==='math'?calculusReadings[key]:null);
+ const theory=deeperTheory[id]?.[key]||'';
  const chapterIndex=chapters[id].findIndex(([,keys])=>keys.includes(key));
  const [chapterTitle,chapterKeys]=chapters[id][chapterIndex];
  const originLink=origin?`<a class="soft back return-to-lesson" href="#${origin.path}">Reprendre « ${origin.title} »</a>`:'';
  main.innerHTML=`${originLink}<a class="text-link back" href="#${id}/cours/${chapterIndex}">${chapterTitle.replace('Maths pures · ','')}</a><div class="lesson-layout"><article class="lesson"><div class="eyebrow">${room.name}</div>
- <h1>${unit.title}</h1>${reading?reading:`<p class="lead">${unit.intro}</p>${unit.topic?mathAside(unit.topic,unit.formula):`<div class="formula">${unit.formula}</div>`}
- <h2>D’où vient le calcul ?</h2><p>${unit.why}</p>
+ <h1>${unit.title}</h1>${reading?reading:`<p class="lead">${unit.intro}</p>${theory}${unit.topic?mathAside(unit.topic,unit.formula):`<div class="formula">${unit.formula}</div>`}
+ ${theory?'':`<h2>D’où vient le calcul ?</h2><p>${unit.why}</p>`}
  ${unit.steps?`<div class="lesson-example"><div class="eyebrow">Exemple</div><h2>${unit.exampleTitle}</h2><ol class="worked-example">${unit.steps.map(step=>`<li>${step}</li>`).join('')}</ol></div>`:''}`}
  <div class="experiment"><h2>${icon('flask')} À toi d’expérimenter</h2><p>${unit.task}</p><div id="widget"></div></div>
  <details class="lesson-check"><summary>${unit.check||'Interpréter le résultat'}</summary><p>${unit.answer}</p></details>
